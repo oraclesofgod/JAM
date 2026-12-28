@@ -9,7 +9,7 @@ type Address = {
 };
 type Order = {
   id: string; order_number: string; status: string; payment_status: string;
-  total_kobo: number; currency_code: string; placed_at: string; tracking_number: string | null; tracking_carrier: string | null; tracking_url: string | null; estimated_delivery_at: string | null;
+  total_kobo: number; currency_code: string; placed_at: string; tracking_number: string | null; tracking_carrier: string | null; tracking_url: string | null; estimated_delivery_at: string | null; requires_manual_review: boolean;
 };
 const blankAddress = () => ({
   label: "Home", recipient_name: "", phone: "", address_line1: "", address_line2: "",
@@ -48,7 +48,7 @@ export function AccountPage() {
       const [p, a, o, consent] = await Promise.all([
         api("customer_profiles?select=id,display_name,email,phone,avatar_path&id=eq." + current.user.id),
         api("customer_addresses?select=*&order=is_default.desc,created_at.desc"),
-        api("orders?select=id,order_number,status,payment_status,total_kobo,currency_code,placed_at,tracking_number,tracking_carrier,tracking_url,estimated_delivery_at&order=placed_at.desc"),
+        api("orders?select=id,order_number,status,payment_status,total_kobo,currency_code,placed_at,tracking_number,tracking_carrier,tracking_url,estimated_delivery_at,requires_manual_review&order=placed_at.desc"),
         api("marketing_consents?select=is_subscribed&customer_id=eq." + current.user.id + "&channel=eq.email"),
       ]);
       setProfile(p?.[0] || null);
@@ -300,7 +300,7 @@ export function AccountPage() {
           {orders.length ? orders.map((order) => (
             <article className="account-order" key={order.id}>
               <div><strong>{order.order_number}</strong><span>{new Date(order.placed_at).toLocaleDateString()}</span></div>
-              <div><strong>{order.status.replaceAll("_", " ")}</strong><span>{order.payment_status.replaceAll("_", " ")}</span>{order.tracking_number&&<span>{order.tracking_carrier||"Tracking"} · {order.tracking_number}</span>}{order.estimated_delivery_at&&<span>Estimated {new Date(order.estimated_delivery_at).toLocaleDateString()}</span>}{order.tracking_url&&<a href={order.tracking_url} target="_blank" rel="noreferrer">Track delivery ↗</a>}</div>
+              <div><strong>{order.status.replaceAll("_", " ")}</strong><span>{order.payment_status.replaceAll("_", " ")}</span>{order.tracking_number&&<span>{order.tracking_carrier||"Tracking"} · {order.tracking_number}</span>}{order.estimated_delivery_at&&<span>Estimated {new Date(order.estimated_delivery_at).toLocaleDateString()}</span>}{order.requires_manual_review&&<span className="account-review-note">JAM is confirming fulfilment availability for this paid order.</span>}{order.tracking_url&&<a href={order.tracking_url} target="_blank" rel="noreferrer">Track delivery ↗</a>}</div>
               <strong>{new Intl.NumberFormat("en-NG", { style: "currency", currency: order.currency_code || "NGN", maximumFractionDigits: 0 }).format(order.total_kobo / 100)}</strong>
             </article>
           )) : <p className="checkout-note">Your orders will appear here after your first purchase.</p>}
