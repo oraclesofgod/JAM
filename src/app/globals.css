@@ -198,3 +198,6 @@ a:focus-visible,button:focus-visible{outline:2px solid #7da9b8;outline-offset:4p
  .directory-card{min-height:180px;padding:17px}
  .catalog-result-heading{margin-bottom:13px}
 }
+
+.bag-icon{display:block;width:19px;height:19px;flex:0 0 19px}
+.mobile-dock a span{display:grid;place-items:center;width:22px;height:22px}
