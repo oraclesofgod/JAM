@@ -119,3 +119,12 @@ a:focus-visible,button:focus-visible{outline:2px solid #7da9b8;outline-offset:4p
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+.jam-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border:1px solid transparent;border-radius:999px;font:600 11px/1 var(--sans);letter-spacing:.01em;cursor:pointer;transition:transform .18s ease,background .18s ease,border-color .18s ease,color .18s ease}
+.jam-button:hover{transform:translateY(-1px)}
+.jam-button:active{transform:translateY(0)}
+.jam-button--solid{background:var(--ink);color:var(--paper)}
+.jam-button--outline{background:transparent;border-color:var(--line);color:var(--ink)}
+.jam-button--quiet{background:transparent;color:var(--ink)}
+.jam-button--small{min-height:36px;padding-inline:15px;font-size:10px}
+.jam-button--large{min-height:52px;padding-inline:25px;font-size:12px}
