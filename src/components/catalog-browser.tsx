@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { formatPrice, type JamCategory, type JamProduct } from "@/lib/catalog";
+import { FavouriteButton } from "@/components/shop-actions";
 
 type Props = { initialCategories?: JamCategory[]; initialProducts?: JamProduct[]; activeCategory?: string; heading?: string; description?: string; searchMode?: boolean };
 
@@ -36,44 +38,27 @@ export function CatalogBrowser({ initialCategories = [], initialProducts = [], a
     return result;
   }, [products, categories, category, query, sort]);
 
-  return (
-    <main id="main-content" className="catalog-page">
-      <section className="catalog-intro">
-        <p className="eyebrow">THE JAM EDIT</p>
-        <h1>{searchMode ? "Find your something." : heading}</h1>
-        <p>{description}</p>
-      </section>
-      <section className="catalog-controls" aria-label="Catalogue filters">
-        <label className="catalog-search">
-          <span className="sr-only">Search products</span>
-          <span aria-hidden="true">⌕</span>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search fragrances, bags, beauty…" />
-          {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search">×</button>}
-        </label>
-        <label className="catalog-sort"><span>Sort</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Featured</option><option value="name">Name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
-      </section>
-      <div className="catalog-layout">
-        <aside className="catalog-sidebar" aria-label="Shop by category">
-          <p className="eyebrow">CATEGORIES</p>
-          <button className={category === "all" ? "active" : ""} onClick={() => setCategory("all")} type="button">Everything <span>{products.length}</span></button>
-          {categories.map((item) => <button key={item.id} className={category === item.id || category === item.slug ? "active" : ""} onClick={() => setCategory(item.id)} type="button">{item.name}<span>{products.filter((product) => product.category_id === item.id).length}</span></button>)}
-        </aside>
-        <div className="catalog-results">
-          <div className="catalog-result-heading"><span>{loading ? "Loading the edit…" : `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}`}</span><span>CURATED BY JAM</span></div>
-          {error && <div className="catalog-message" role="status"><strong>Catalogue connection needed</strong><p>{error}</p><span>Connect the public Supabase URL and publishable key in the deployment environment to load live products.</span></div>}
-          {!loading && !error && filtered.length === 0 && <div className="catalog-empty"><h2>Nothing here just yet.</h2><p>Try another search or explore a different category.</p><button type="button" className="text-action" onClick={() => { setQuery(""); setCategory("all"); }}>Clear filters ↗</button></div>}
-          <div className="product-grid">
-            {filtered.map((product) => <article className="product-card" key={product.id}>
-              <div className="product-image" role={product.image_url ? "img" : undefined} aria-label={product.image_alt ?? product.name} style={product.image_url ? { backgroundImage: `url("${product.image_url}")` } : undefined}>
-                {!product.image_url && <span className="product-image-fallback">JAM</span>}
-                {product.is_featured && <span className="product-tag">THE JAM EDIT</span>}
-                {product.stock_quantity <= 0 && <span className="stock-tag">Currently unavailable</span>}
-              </div>
-              <div className="product-info"><div><p className="product-category">{product.category_name ?? "JAM SELECTION"}</p><h2>{product.name}</h2><p className="product-description">{product.short_description}</p></div><strong>{formatPrice(product.price_kobo, product.currency_code)}</strong></div>
-            </article>)}
-          </div>
-        </div>
+  return <main id="main-content" className="catalog-page">
+    <section className="catalog-intro"><p className="eyebrow">THE JAM EDIT</p><h1>{searchMode ? "Find your something." : heading}</h1><p>{description}</p></section>
+    <section className="catalog-controls" aria-label="Catalogue filters">
+      <label className="catalog-search"><span className="sr-only">Search products</span><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search fragrances, bags, beauty…"/>{query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search">×</button>}</label>
+      <label className="catalog-sort"><span>Sort</span><select value={sort} onChange={(event) => setSort(event.target.value)}><option value="featured">Featured</option><option value="name">Name</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label>
+    </section>
+    <div className="catalog-layout">
+      <aside className="catalog-sidebar" aria-label="Shop by category"><p className="eyebrow">CATEGORIES</p><button className={category === "all" ? "active" : ""} onClick={() => setCategory("all")} type="button">Everything <span>{products.length}</span></button>{categories.map((item) => <button key={item.id} className={category === item.id || category === item.slug ? "active" : ""} onClick={() => setCategory(item.id)} type="button">{item.name}<span>{products.filter((product) => product.category_id === item.id).length}</span></button>)}</aside>
+      <div className="catalog-results">
+        <div className="catalog-result-heading"><span>{loading ? "Loading the edit…" : `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}`}</span><span>CURATED BY JAM</span></div>
+        {error && <div className="catalog-message" role="status"><strong>Catalogue connection needed</strong><p>{error}</p><span>Connect the public Supabase URL and publishable key in the deployment environment to load live products.</span></div>}
+        {!loading && !error && filtered.length === 0 && <div className="catalog-empty"><h2>Nothing here just yet.</h2><p>Try another search or explore a different category.</p><button type="button" className="text-action" onClick={() => { setQuery(""); setCategory("all"); }}>Clear filters ↗</button></div>}
+        <div className="product-grid">{filtered.map((product) => <article className="product-card" key={product.id}>
+          <div className="product-card-visual"><Link href={`/products/${product.slug}`} className="product-image" aria-label={`View ${product.name}`} style={product.image_url ? { backgroundImage: `url("${product.image_url}")` } : undefined}>
+            {!product.image_url && <span className="product-image-fallback">JAM</span>}
+            {product.is_featured && <span className="product-tag">THE JAM EDIT</span>}
+            {product.stock_quantity <= 0 && <span className="stock-tag">Currently unavailable</span>}
+          </Link><FavouriteButton productId={product.id}/></div>
+          <div className="product-info"><div><p className="product-category">{product.category_name ?? "JAM SELECTION"}</p><h2><Link href={`/products/${product.slug}`}>{product.name}</Link></h2><p className="product-description">{product.short_description}</p></div><strong>{formatPrice(product.price_kobo, product.currency_code)}</strong></div>
+        </article>)}</div>
       </div>
-    </main>
-  );
+    </div>
+  </main>;
 }
