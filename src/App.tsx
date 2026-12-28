@@ -10,6 +10,7 @@ import { ControlRoom } from "@/components/control-room";
 import { FavouritesPage } from "@/components/favourites-page";
 import { ProductDetail } from "@/components/product-detail";
 import { PaymentReturnPage } from "@/components/payment-return-page";
+import { UnsubscribePage } from "@/components/unsubscribe-page";
 import { getCatalog, type JamProduct } from "@/lib/catalog";
 import HomePage from "@/app/page";
 
@@ -83,6 +84,7 @@ export function App() {
       <Route path="/bag" element={<CartPage />} />
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/payment/verify" element={<PaymentReturnPage />} />
+      <Route path="/unsubscribe" element={<UnsubscribePage />} />
       <Route path="/control-room" element={<ControlRoom />} />
       <Route path="/favourites" element={<FavouritesPage />} />
       <Route path="/search" element={<CatalogBrowser searchMode heading="Find your something." description="Search the JAM edit by name, category or brand." />} />
