@@ -9,6 +9,7 @@ import { CollectionsDirectory } from "@/components/collections-directory";
 import { ControlRoom } from "@/components/control-room";
 import { FavouritesPage } from "@/components/favourites-page";
 import { ProductDetail } from "@/components/product-detail";
+import { PaymentReturnPage } from "@/components/payment-return-page";
 import { getCatalog, type JamProduct } from "@/lib/catalog";
 import HomePage from "@/app/page";
 
@@ -42,11 +43,11 @@ function ProductRoute() {
       if (!active) return;
       setProduct(match);
       if (!match) return;
-      const base = import.meta.env.VITE_SUPABASE_URL || import.meta.env.NEXT_PUBLIC_SUPABASE_URL;
-      const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+      const base = import.meta.env.VITE_SUPABASE_URL;
+      const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
       if (!base || !key) return;
       const response = await fetch(`${base}/rest/v1/product_images?select=external_url,alt_text,is_primary,sort_order&product_id=eq.${match.id}&order=is_primary.desc,sort_order.asc`, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` }
+        headers: { apikey: key }
       });
       if (!response.ok) return;
       const rows = await response.json() as { external_url: string | null; alt_text: string | null }[];
@@ -81,6 +82,7 @@ export function App() {
       <Route path="/account" element={<AccountPage />} />
       <Route path="/bag" element={<CartPage />} />
       <Route path="/checkout" element={<CheckoutPage />} />
+      <Route path="/payment/verify" element={<PaymentReturnPage />} />
       <Route path="/control-room" element={<ControlRoom />} />
       <Route path="/favourites" element={<FavouritesPage />} />
       <Route path="/search" element={<CatalogBrowser searchMode heading="Find your something." description="Search the JAM edit by name, category or brand." />} />
