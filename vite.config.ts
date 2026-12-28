@@ -8,6 +8,7 @@ const publicSupabaseUrl = process.env.VITE_SUPABASE_URL || "";
 const publicSupabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
 
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH || "/",
   plugins: [react()],
   envPrefix: "VITE_",
   resolve: { alias: [{ find: "@", replacement: path.resolve(root, "src") }] },
