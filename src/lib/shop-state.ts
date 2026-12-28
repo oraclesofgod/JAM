@@ -1,3 +1,4 @@
+import { readJamStorage, writeJamStorage } from "@/lib/storage";
 import type { JamProduct } from "@/lib/catalog";
 
 export type CartLine = { productId: string; slug: string; name: string; priceKobo: number; currency: string; imageUrl: string | null; quantity: number; stockQuantity: number };
@@ -5,14 +6,13 @@ const CART_KEY = "jam-cart-v1";
 const FAVOURITES_KEY = "jam-favourites-v1";
 
 function read<T>(key: string, fallback: T): T {
-  if (typeof window === "undefined") return fallback;
-  try { const value = window.localStorage.getItem(key); return value ? JSON.parse(value) as T : fallback; }
-  catch { return fallback; }
+  const value = readJamStorage(key);
+  try { return value ? JSON.parse(value) as T : fallback; } catch { return fallback; }
 }
 function emit(name: string) { window.dispatchEvent(new Event(name)); }
 
 export function getCart(): CartLine[] { return read<CartLine[]>(CART_KEY, []); }
-export function saveCart(lines: CartLine[]) { window.localStorage.setItem(CART_KEY, JSON.stringify(lines)); emit("jam-cart-updated"); }
+export function saveCart(lines: CartLine[]) { writeJamStorage(CART_KEY, JSON.stringify(lines)); emit("jam-cart-updated"); }
 export function clearCart() { saveCart([]); }
 export function addToCart(product: JamProduct, quantity = 1) {
   const lines = getCart(); const found = lines.find((line) => line.productId === product.id);
@@ -27,7 +27,7 @@ export function removeFromCart(productId: string) { saveCart(getCart().filter((l
 export function getFavourites(): string[] { return read<string[]>(FAVOURITES_KEY, []); }
 export function toggleFavourite(productId: string): boolean {
   const current = getFavourites(); const exists = current.includes(productId);
-  window.localStorage.setItem(FAVOURITES_KEY, JSON.stringify(exists ? current.filter((id) => id !== productId) : [...current, productId]));
+  writeJamStorage(FAVOURITES_KEY, JSON.stringify(exists ? current.filter((id) => id !== productId) : [...current, productId]));
   emit("jam-favourites-updated"); return !exists;
 }
 export function cartCount() { return getCart().reduce((sum, line) => sum + line.quantity, 0); }
