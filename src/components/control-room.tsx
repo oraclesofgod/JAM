@@ -12,7 +12,7 @@ const money=(k:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency
 const statuses=["pending","confirmed","processing","ready_for_dispatch","shipped","out_for_delivery","delivered","cancelled","refunded"];
 export function ControlRoom(){
  const [session,setSession]=useState<JamSession|null>(null),[allowed,setAllowed]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const [tab,setTab]=useState<Tab>("overview"),[products,setProducts]=useState<Product[]>([]),[categories,setCategories]=useState<Category[]>([]),[orders,setOrders]=useState<Order[]>([]),[customers,setCustomers]=useState<Customer[]>([]),[subscribers,setSubscribers]=useState(0);
+ const [tab,setTab]=useState<Tab>("overview"),[products,setProducts]=useState<Product[]>([]),[categories,setCategories]=useState<Category[]>([]),[orders,setOrders]=useState<Order[]>([]),[customers,setCustomers]=useState<Customer[]>([]),[subscribers,setSubscribers]=useState(0),[campaigns,setCampaigns]=useState<Campaign[]>([]);
  const [editing,setEditing]=useState<Product|null>(null),[orderEditing,setOrderEditing]=useState<Order|null>(null),[query,setQuery]=useState("");
  const [campaign,setCampaign]=useState({name:"",subject:"",preview_text:"",body_content:""});
  const [tracking,setTracking]=useState({status:"processing",title:"Order update",message:"",location:"",estimated_delivery_at:"",tracking_carrier:"",tracking_number:"",tracking_url:"",visible_to_customer:true});
