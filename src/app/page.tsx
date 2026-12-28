@@ -52,7 +52,7 @@ export default function HomePage() {
 
       <section className="newsletter section-wrap" id="newsletter">
         <div><p className="eyebrow">THE GOOD THINGS FIRST</p><h2>A note from JAM.</h2><p>New arrivals, thoughtful finds and little moments of inspiration.</p></div>
-        <Link className="primary-link" href="/search">Find your next favourite <span aria-hidden="true">↗</span></Link>
+        <Link className="primary-link" href="/account">Join JAM updates <span aria-hidden="true">↗</span></Link>
       </section>
 
     </main>
