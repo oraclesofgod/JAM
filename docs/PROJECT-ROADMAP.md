@@ -43,6 +43,7 @@ Implementation is committed. Do not mark M1 fully accepted until the remaining d
 - [x] Homepage discovery cards linked to real collection routes
 - [x] Shared navigation connected to collection and search routes
 - [x] Browser-safe environment template; no service-role key in frontend
+- [x] GitHub Actions lint, TypeScript and static production build passed
 
 ### Acceptance checks
 - [ ] Configure deployment environment with Supabase URL and publishable key
