@@ -6,8 +6,8 @@ export type JamProduct = {
   image_url: string | null; image_alt: string | null;
 };
 
-const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+const baseUrl = import.meta.env.VITE_SUPABASE_URL;
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 async function rest<T>(path: string): Promise<T> {
   if (!baseUrl || !publishableKey) throw new Error("The JAM catalogue connection is not configured yet.");
