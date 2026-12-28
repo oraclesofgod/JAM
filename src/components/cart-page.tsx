@@ -1,5 +1,4 @@
-"use client";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { useEffect,useState } from "react";
 import { formatPrice } from "@/lib/catalog";
 import { getCart,removeFromCart,updateCartQuantity,type CartLine,cartTotal } from "@/lib/shop-state";
