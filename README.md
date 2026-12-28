@@ -65,3 +65,5 @@ Marketing sends only to customer records with explicit active email consent. Eve
 **Go-live gates:** configure the private secrets above, set actual inventory counts in Control Room, verify the sender domain in Resend, configure the Paystack webhook, and complete a real low-value Paystack test transaction before enabling production checkout.
 
 A verified Paystack payment also triggers an idempotent transactional order-confirmation email through Resend when the private sender credentials are configured. This service email is separate from marketing consent and is recorded against the order.
+
+Customer-visible tracking updates can also trigger transactional Resend notifications. Updates marked staff-only remain internal and do not send customer email.
