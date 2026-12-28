@@ -1,6 +1,7 @@
 import { AppLink as Link } from "@/components/app-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, getSession, refreshSession, type JamSession } from "@/lib/auth";
+import { createJamId } from "@/lib/ids";
 type Product={id:string;name:string;sku:string|null;slug:string;brand_name:string|null;price_kobo:number;stock_quantity:number;is_published:boolean;is_featured:boolean;category_id:string|null;low_stock_threshold:number;short_description:string|null;description:string|null};
 type Category={id:string;name:string;is_active:boolean};
 type Order={id:string;order_number:string;customer_name:string;customer_email:string;customer_phone:string;status:string;payment_status:string;total_kobo:number;currency_code:string;placed_at:string;tracking_number:string|null;requires_manual_review:boolean};
@@ -44,7 +45,7 @@ export function ControlRoom(){
   const current=await refreshSession();const base=import.meta.env.VITE_SUPABASE_URL;const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if(!current||!base||!key){setError("Your admin session has expired. Sign in again.");return}
   setImageBusy(true);setError("");setNotice("");
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const path=`${editing.id}/${crypto.randomUUID()}-${safeName}`;
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const path=`${editing.id}/${createJamId()}-${safeName}`;
   const encoded=path.split("/").map(encodeURIComponent).join("/");
   try{
    const uploaded=await fetch(`${base}/storage/v1/object/jam-product-media/${encoded}`,{method:"POST",headers:{apikey:key,Authorization:`Bearer ${current.access_token}`,"Content-Type":file.type,"x-upsert":"false"},body:file});
