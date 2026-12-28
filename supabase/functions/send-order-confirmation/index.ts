@@ -28,9 +28,10 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const orderId = String(body.order_id || "");
     if (!/^[0-9a-f-]{36}$/i.test(orderId)) return Response.json({ error: "Invalid order." }, { status: 400 });
-    const rows = await rest(`orders?select=id,customer_id,order_number,customer_name,customer_email,customer_phone,shipping_address,subtotal_kobo,delivery_fee_kobo,total_kobo,currency_code,payment_status&id=eq.${orderId}`);
+    const rows = await rest(`orders?select=id,customer_id,order_number,customer_name,customer_email,customer_phone,shipping_address,subtotal_kobo,delivery_fee_kobo,total_kobo,currency_code,payment_status,confirmation_email_sent_at&id=eq.${orderId}`);
     const order = rows?.[0];
     if (!order || order.payment_status !== "paid") return Response.json({ error: "Only paid orders receive a confirmation email." }, { status: 409 });
+    if (order.confirmation_email_sent_at) return Response.json({ sent: false, reason: "already_sent" });
     if (!order.customer_email) return Response.json({ sent: false, reason: "customer_email_missing" }, { status: 202 });
     const items = await rest(`order_items?select=product_name,quantity,unit_price_kobo,line_total_kobo&order_id=eq.${orderId}&order=created_at.asc`);
     const currency = order.currency_code || "NGN";
@@ -47,6 +48,11 @@ Deno.serve(async (req: Request) => {
     });
     const result = await sent.json().catch(() => null);
     if (!sent.ok) throw new Error(result?.message || "Resend rejected the order confirmation.");
+    await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/orders?id=eq.${orderId}`, {
+      method: "PATCH",
+      headers: { ...adminHeaders(), "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ confirmation_email_sent_at: new Date().toISOString(), confirmation_email_provider_reference: result?.id || null }),
+    }).catch(() => null);
     if (order.customer_id) {
       await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/communication_logs`, {
         method: "POST",
