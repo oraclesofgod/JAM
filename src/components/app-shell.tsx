@@ -52,14 +52,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {children}
-      <footer className="site-footer">
-        <Link className="brand-mark footer-mark" href="/" aria-label="JAM — home">
-          <Image className="logo-light" src="/brand/jam-mark-black.svg" alt="JAM" width={54} height={38} />
-          <Image className="logo-dark" src="/brand/jam-mark-white.svg" alt="" aria-hidden="true" width={54} height={38} />
-        </Link>
-        <span>Jomi’s Aura & Mart</span>
-        <span>© {new Date().getFullYear()} JAM</span>
-      </footer>
       <nav className="mobile-dock" aria-label="Quick navigation">
         <Link href="/" aria-label="Home"><span aria-hidden="true">⌂</span><small>Home</small></Link>
         <Link href="/shop" aria-label="Shop"><span aria-hidden="true">◫</span><small>Shop</small></Link>
