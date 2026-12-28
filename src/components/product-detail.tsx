@@ -1,6 +1,5 @@
-"use client";
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { formatPrice,type JamProduct } from "@/lib/catalog";
 import { ProductActions } from "@/components/shop-actions";
 

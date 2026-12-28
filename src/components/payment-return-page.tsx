@@ -1,7 +1,6 @@
-"use client";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { clearCart } from "@/lib/shop-state";
 
 type PaymentState = "checking" | "paid" | "pending" | "failed" | "error";

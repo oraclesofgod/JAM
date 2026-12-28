@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router-dom";
 
 const collections = [
   { number: "01", name: "Fragrance", detail: "Scents that stay with you", tone: "fragrance" },

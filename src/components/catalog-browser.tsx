@@ -1,7 +1,6 @@
-"use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { formatPrice, type JamCategory, type JamProduct } from "@/lib/catalog";
 import { FavouriteButton } from "@/components/shop-actions";
 
