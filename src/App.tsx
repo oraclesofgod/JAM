@@ -73,6 +73,7 @@ function CollectionsRoute() {
 }
 
 export function App() {
+  useEffect(() => { window.dispatchEvent(new Event("jam:app-ready")); }, []);
   return <AppShell>
     <Routes>
       <Route path="/" element={<HomePage />} />
