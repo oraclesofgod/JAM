@@ -310,3 +310,5 @@ a:focus-visible,button:focus-visible{outline:2px solid #7da9b8;outline-offset:4p
 .cr-customer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .cr-customer-grid>article{min-width:0;padding:16px;border:1px solid var(--line);display:grid;align-content:start;gap:10px}
 @media(max-width:620px){.cr-customer-grid{grid-template-columns:1fr}}
+
+.account-marketing-consent{display:flex;align-items:flex-start;gap:10px;font-size:10px;line-height:1.6;color:var(--muted)}.account-marketing-consent input{flex:0 0 auto;margin-top:2px}
