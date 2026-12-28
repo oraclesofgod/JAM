@@ -22,7 +22,7 @@ npm run build
 ```
 
 ## Environment
-Copy `.env.example` to `.env.local` when Supabase integration is introduced. Only browser-safe public keys may use the `NEXT_PUBLIC_` prefix. Never expose a Supabase service-role key in client code.
+Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` plus `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The catalogue reads active categories, published products and their primary images from the existing JAM Supabase project through the public Data API. The publishable key is designed for browser use and is constrained by RLS. Never expose a Supabase secret/service-role key in client code. Add the same two variables to the deployment build environment before publishing.
 
 ## Architecture principles
 - Keep the storefront independent from the legacy `jam-commerce` repository.
