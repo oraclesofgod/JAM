@@ -36,3 +36,31 @@ Vercel serves the Vite build from `dist/` and rewrites application routes to `in
 - The legacy `jam-commerce` repository is untouched.
 - Existing storefront, customer account, bag, favourites, checkout foundation and Control Room components are retained.
 - Product detail pages now resolve from the live catalogue at runtime instead of depending on Next.js build-time static route generation.
+
+## Supabase Edge Function configuration
+
+The payment and marketing functions run on Supabase Edge Functions. Keep provider credentials in **Supabase → Edge Functions → Secrets** only; never put them in Vite variables, browser code, GitHub, or the public Vercel environment.
+
+Required private function secrets:
+
+| Secret | Purpose |
+| --- | --- |
+| `PAYSTACK_SECRET_KEY` | Initialize and verify Paystack transactions; verify webhook signatures |
+| `JAM_SITE_URL` | Canonical storefront origin and Paystack callback base URL |
+| `JAM_ALLOWED_ORIGINS` | Comma-separated allowed browser origins |
+| `JAM_DELIVERY_FEE_KOBO` | Server-side flat delivery charge in kobo (for example, ₦1,500 = `150000`; set `0` only if delivery is free) |
+| `RESEND_API_KEY` | Send opted-in marketing campaigns |
+| `RESEND_FROM_EMAIL` | Verified sender, for example `JAM <updates@your-verified-domain>` |
+| `JAM_UNSUBSCRIBE_SECRET` | Private HMAC secret used to sign unsubscribe tokens |
+
+Supabase injects its project URL and server API credentials into Edge Functions. The functions support the platform's `SUPABASE_SECRET_KEYS` / `SUPABASE_PUBLISHABLE_KEYS` variables and legacy service-role/anon variables.
+
+Configure the Paystack webhook URL as:
+
+`https://fbidnisbrbvgdzsdtkdl.supabase.co/functions/v1/paystack-webhook`
+
+The `jam-expire-stale-checkouts` Postgres Cron job runs every five minutes and releases stock held by unpaid checkouts after their 30-minute reservation window.
+
+Marketing sends only to customer records with explicit active email consent. Every campaign email includes a signed unsubscribe link and one-click unsubscribe headers. Campaign sends are initiated manually from Control Room.
+
+**Go-live gates:** configure the private secrets above, set actual inventory counts in Control Room, verify the sender domain in Resend, configure the Paystack webhook, and complete a real low-value Paystack test transaction before enabling production checkout.
