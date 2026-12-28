@@ -108,7 +108,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #7da9b8;outline-offset:4p
   .search-link{display:none!important}
   .theme-toggle{width:34px;height:34px}
   .bag-link{gap:4px}
-  .mobile-dock{position:fixed;z-index:60;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));height:62px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;padding:5px 8px;background:var(--header-bg);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+  .mobile-dock{position:fixed;z-index:60;left:12px;right:12px;bottom:max(10px,env(safe-area-inset-bottom));height:62px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:5px 8px;background:var(--header-bg);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
   .mobile-dock a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);height:48px}
   .mobile-dock a span{font-size:19px;line-height:1.15}
   .mobile-dock a small{font-size:9px;letter-spacing:.01em}
