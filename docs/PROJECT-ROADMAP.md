@@ -31,7 +31,27 @@
 Implementation is committed. Do not mark M1 fully accepted until the remaining device and brand-fidelity checks pass.
 
 ## Milestone 2: Storefront
-Homepage, shop, collections, categories, search and product discovery.
+
+### Implemented
+- [x] Shop catalogue route with responsive product grid
+- [x] Live category and published-product retrieval from the existing JAM Supabase project
+- [x] Product images resolved from the existing product_images records
+- [x] Search by product name, brand, category and short description
+- [x] Category filters and product sorting (featured, name, price)
+- [x] Collection directory and six static-hosting-safe category routes
+- [x] Stock availability labels and NGN price formatting
+- [x] Homepage discovery cards linked to real collection routes
+- [x] Shared navigation connected to collection and search routes
+- [x] Browser-safe environment template; no service-role key in frontend
+
+### Acceptance checks
+- [ ] Configure deployment environment with Supabase URL and publishable key
+- [ ] Verify public Data API access on the deployed static site
+- [ ] Review product images and real stock/pricing accuracy with JAM owner
+- [ ] Test search, filters and navigation on iOS Safari and Android
+
+The catalogue uses live published product records; products with zero stock are marked unavailable rather than presented as purchasable. Existing sample/illustrative imagery and seeded products should be reviewed before launch.
+
 
 ## Milestone 3: Product experience
 Product details, image galleries, variants, availability and favourites.
