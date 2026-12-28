@@ -55,7 +55,30 @@ The catalogue uses live published product records; products with zero stock are 
 
 
 ## Milestone 3: Product experience
-Product details, image galleries, variants, availability and favourites.
+
+### Implemented
+- [x] Static product detail routes generated from published JAM catalogue records at build time
+- [x] Product detail layout with description, brand/category, live price and stock availability
+- [x] Product image gallery with thumbnail selection and enlarged image view
+- [x] Quantity selection constrained by current catalogue stock
+- [x] Add-to-bag interaction with persistent browser cart state
+- [x] Live bag count in the shared site header
+- [x] Bag page with quantity updates, removal and subtotal
+- [x] Favourites saved locally with dedicated favourites page
+- [x] Product cards link to details and expose save controls
+- [x] Favourites and Shop routes accessible from desktop and mobile navigation
+- [x] Product detail and bag layouts responsive across narrow and wide screens
+
+### Acceptance checks
+- [ ] Confirm static build generates a detail route for every published product
+- [ ] Confirm product image galleries contain the expected images
+- [ ] Test cart and favourites persistence after reload and route changes
+- [ ] Test stock limits and unavailable-product behaviour
+- [ ] Physical iOS Safari and Android interaction QA
+
+### Scope boundary
+The bag and favourites currently persist in the visitor's browser. Checkout is intentionally disabled until M4 implements verified inventory validation, delivery and payment. Favourites are not yet synchronised to customer accounts; account sync belongs in M5.
+
 
 ## Milestone 4: Shopping and checkout
 Bag, delivery selection, payment integration and order confirmation.
