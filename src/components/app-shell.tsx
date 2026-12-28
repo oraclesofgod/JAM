@@ -57,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <span>© {new Date().getFullYear()} JAM</span>
       </footer>
       <nav className="mobile-dock" aria-label="Quick navigation">
-        <a href="/" aria-label="Home"><span aria-hidden="true">⌂</span><small>Home</small></a>
+        <Link href="/" aria-label="Home"><span aria-hidden="true">⌂</span><small>Home</small></Link>
         <a href="#collections" aria-label="Discover"><span aria-hidden="true">⌕</span><small>Discover</small></a>
         <a href="#story" aria-label="Our story"><span aria-hidden="true">◇</span><small>Our story</small></a>
         <a href="#newsletter" aria-label="Updates"><span aria-hidden="true">✳</span><small>Updates</small></a>
