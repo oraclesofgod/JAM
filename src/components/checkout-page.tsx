@@ -15,7 +15,7 @@ export function CheckoutPage() {
  const set=(key:keyof typeof form,value:string)=>setForm(old=>({...old,[key]:value}));
  const valid=lines.length>0&&Object.values({...form,landmark:"",note:""}).every(v=>v.trim())&&/^\\S+@\\S+\\.\\S+$/.test(form.email)&&/^\\+?[0-9\\s()-]{7,18}$/.test(form.phone)&&consent;
  async function submit(e:React.FormEvent){e.preventDefault();setError("");setBusy(true);try{
-  const base=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const base=import.meta.env.VITE_SUPABASE_URL;const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if(!base||!key)throw new Error("Secure checkout is not configured yet.");
   const response=await fetch(base+"/functions/v1/create-checkout",{method:"POST",headers:{"Content-Type":"application/json",apikey:key,Authorization:"Bearer "+key},body:JSON.stringify({customer:{name:form.name,phone:form.phone,email:form.email},shipping_address:{address_line1:form.address,address_line2:form.landmark,city:form.city,state:form.state,country_code:"NG"},delivery_note:form.note,items:lines.map(line=>({product_id:line.productId,quantity:line.quantity})),payment_provider:"paystack"})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Checkout could not be started.");
