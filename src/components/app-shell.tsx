@@ -35,12 +35,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Image className="logo-dark" src="/brand/jam-mark-white.svg" alt="" aria-hidden="true" width={74} height={51} priority />
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#collections">Discover</a>
-          <a href="#story">Our story</a>
-          <a href="#newsletter">Journal & updates</a>
+          <Link href="/collections">Discover</Link>
+          <a href="/#story">Our story</a>
+          <a href="/#newsletter">Journal & updates</a>
         </nav>
         <div className="header-actions">
-          <a className="search-link" href="#collections" aria-label="Explore collections"><span aria-hidden="true">⌕</span><span>Search</span></a>
+          <Link className="search-link" href="/search" aria-label="Search the collection"><span aria-hidden="true">⌕</span><span>Search</span></Link>
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}>
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
           </button>
@@ -58,9 +58,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </footer>
       <nav className="mobile-dock" aria-label="Quick navigation">
         <Link href="/" aria-label="Home"><span aria-hidden="true">⌂</span><small>Home</small></Link>
-        <a href="#collections" aria-label="Discover"><span aria-hidden="true">⌕</span><small>Discover</small></a>
-        <a href="#story" aria-label="Our story"><span aria-hidden="true">◇</span><small>Our story</small></a>
-        <a href="#newsletter" aria-label="Updates"><span aria-hidden="true">✳</span><small>Updates</small></a>
+        <Link href="/collections" aria-label="Discover"><span aria-hidden="true">⌕</span><small>Discover</small></Link>
+        <a href="/#story" aria-label="Our story"><span aria-hidden="true">◇</span><small>Our story</small></a>
+        <a href="/#newsletter" aria-label="Updates"><span aria-hidden="true">✳</span><small>Updates</small></a>
       </nav>
     </>
   );
