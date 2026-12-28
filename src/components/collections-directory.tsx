@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/components/app-link";
 import { getCatalog, type JamCategory } from "@/lib/catalog";
 
 export function CollectionsDirectory() {
