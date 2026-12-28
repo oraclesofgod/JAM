@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/components/app-link";
 import { useEffect, useMemo, useState } from "react";
 import { formatPrice } from "@/lib/catalog";
 import { getCart, type CartLine } from "@/lib/shop-state";
