@@ -1,7 +1,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { formatPrice, type JamCategory, type JamProduct } from "@/lib/catalog";
+import { formatPrice, getCatalog, type JamCategory, type JamProduct } from "@/lib/catalog";
 import { FavouriteButton } from "@/components/shop-actions";
 
 type Props = { initialCategories?: JamCategory[]; initialProducts?: JamProduct[]; activeCategory?: string; heading?: string; description?: string; searchMode?: boolean };
@@ -17,7 +17,7 @@ export function CatalogBrowser({ initialCategories = [], initialProducts = [], a
 
   useEffect(() => {
     let live = true;
-    import("@/lib/catalog").then(({ getCatalog }) => getCatalog())
+    getCatalog()
       .then((data) => { if (live) { setCategories(data.categories); setProducts(data.products); setError(""); } })
       .catch((reason: unknown) => { if (live) setError(reason instanceof Error ? reason.message : "Catalogue unavailable."); })
       .finally(() => { if (live) setLoading(false); });
