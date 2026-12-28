@@ -5,17 +5,24 @@ import { formatPrice } from "@/lib/catalog";
 import { getCart, type CartLine } from "@/lib/shop-state";
 import { refreshSession } from "@/lib/auth";
 
+type DeliveryZone = { state: string; fee_kobo: number; eta_min_days: number; eta_max_days: number };
+
 export function CheckoutPage() {
  const [lines,setLines]=useState<CartLine[]>([]);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [form,setForm]=useState({name:"",phone:"",email:"",address:"",landmark:"",city:"",state:"",note:""});
  const [consent,setConsent]=useState(false);
+ const [deliveryZones,setDeliveryZones]=useState<DeliveryZone[]>([]);
+ const [zonesLoading,setZonesLoading]=useState(true);
  const [idempotencyKey,setIdempotencyKey]=useState(()=>crypto.randomUUID());
  const subtotal=useMemo(()=>lines.reduce((sum,line)=>sum+line.priceKobo*line.quantity,0),[lines]);
+ const selectedZone=deliveryZones.find(zone=>zone.state.toLowerCase()===form.state.toLowerCase());
+ const deliveryFee=selectedZone?.fee_kobo||0;
  useEffect(()=>setLines(getCart()),[]);
+ useEffect(()=>{let live=true;const base=import.meta.env.VITE_SUPABASE_URL;const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;if(!base||!key){setZonesLoading(false);return}fetch(base+"/rest/v1/delivery_zones?select=state,fee_kobo,eta_min_days,eta_max_days&is_enabled=eq.true&order=state.asc",{headers:{apikey:key}}).then(async response=>{if(!response.ok)throw new Error("Delivery rates are unavailable.");return response.json()}).then(rows=>{if(live)setDeliveryZones(rows||[])}).catch(()=>{if(live)setDeliveryZones([])}).finally(()=>{if(live)setZonesLoading(false)});return()=>{live=false}},[]);
  const set=(key:keyof typeof form,value:string)=>setForm(old=>({...old,[key]:value}));
- const valid=lines.length>0&&Object.values({...form,landmark:"",note:""}).every(v=>v.trim())&&/^\S+@\S+\.\S+$/.test(form.email)&&/^\+?[0-9\s()-]{7,18}$/.test(form.phone)&&consent;
+ const valid=lines.length>0&&Object.values({...form,landmark:"",note:""}).every(v=>v.trim())&&/^\S+@\S+\.\S+$/.test(form.email)&&/^\+?[0-9\s()-]{7,18}$/.test(form.phone)&&!!selectedZone&&!zonesLoading&&consent;
  async function submit(e:React.FormEvent){e.preventDefault();setError("");setBusy(true);try{
   const base=import.meta.env.VITE_SUPABASE_URL;const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if(!base||!key)throw new Error("Secure checkout is not configured yet.");
@@ -35,13 +42,13 @@ export function CheckoutPage() {
  <div className="checkout-section"><p className="eyebrow">02 / DELIVERY</p><h2>Where should we bring it?</h2>
  <label>Street address<input required autoComplete="address-line1" value={form.address} onChange={e=>set("address",e.target.value)} placeholder="House number, street and area"/></label>
  <label>Landmark or apartment <span>(optional)</span><input value={form.landmark} onChange={e=>set("landmark",e.target.value)}/></label>
- <div className="checkout-two"><label>City<input required autoComplete="address-level2" value={form.city} onChange={e=>set("city",e.target.value)}/></label><label>State<input required autoComplete="address-level1" value={form.state} onChange={e=>set("state",e.target.value)}/></label></div>
+ <div className="checkout-two"><label>City<input required autoComplete="address-level2" value={form.city} onChange={e=>set("city",e.target.value)}/></label><label>State<select required autoComplete="address-level1" value={form.state} onChange={e=>set("state",e.target.value)}><option value="">{zonesLoading?"Loading delivery areas…":"Choose your state"}</option>{deliveryZones.map(zone=><option key={zone.state} value={zone.state}>{zone.state==="FCT"?"FCT (Abuja)":zone.state}</option>)}</select></label></div>
  <label>Delivery instructions <span>(optional)</span><textarea rows={3} value={form.note} onChange={e=>set("note",e.target.value)} placeholder="Gate instructions or best time to reach you"/></label>
- <p className="checkout-note">Delivery fee and estimated arrival will be confirmed for your location before payment.</p></div>
+ <p className="checkout-note">{zonesLoading?"Loading current delivery rates…":selectedZone?`Delivery to ${selectedZone.state}: ${formatPrice(selectedZone.fee_kobo)} · Estimated ${selectedZone.eta_min_days}–${selectedZone.eta_max_days} days.`:deliveryZones.length?"Choose a state with an active JAM delivery rate.":"JAM delivery rates are not configured yet. Please contact the store before placing an order."} Rates are revalidated securely before payment.</p></div>
  <div className="checkout-section"><p className="eyebrow">03 / PAYMENT</p><h2>Secure online payment</h2><div className="payment-choice"><strong>Paystack</strong><span>Card, bank transfer and supported payment methods.</span></div><p className="checkout-note">Payment is completed on the provider’s secure page. JAM does not store card details.</p></div>
  <label className="checkout-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> <span>I confirm my details are correct and agree to be contacted about this order.</span></label>
  {error&&<p className="checkout-error" role="alert">{error}</p>}
  <button className="jam-button jam-button--solid checkout-submit" type="submit" disabled={busy||!valid}>{busy?"Preparing secure checkout…":"Continue to secure payment"}</button>
  <p className="checkout-secure">Secure checkout · Your information is used to fulfil your order.</p></section>
- <aside className="checkout-summary"><p className="eyebrow">YOUR JAM EDIT</p><h2>Order summary</h2>{lines.map(line=><div className="checkout-item" key={line.productId}><span>{line.name} <small>× {line.quantity}</small></span><strong>{formatPrice(line.priceKobo*line.quantity,line.currency)}</strong></div>)}<div className="checkout-total"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div><div className="checkout-total muted"><span>Delivery</span><span>Confirmed before payment</span></div><p className="checkout-note">No delivery charge is invented or collected here. The final total is confirmed with you before payment.</p><Link href="/bag" className="text-action">← Return to bag</Link></aside></form></main>;
+ <aside className="checkout-summary"><p className="eyebrow">YOUR JAM EDIT</p><h2>Order summary</h2>{lines.map(line=><div className="checkout-item" key={line.productId}><span>{line.name} <small>× {line.quantity}</small></span><strong>{formatPrice(line.priceKobo*line.quantity,line.currency)}</strong></div>)}<div className="checkout-total"><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div><div className="checkout-total"><span>Delivery</span><strong>{zonesLoading?"Loading…":selectedZone?formatPrice(deliveryFee):"Choose a state"}</strong></div><div className="checkout-total"><span>Total</span><strong>{formatPrice(subtotal+deliveryFee)}</strong></div><p className="checkout-note">The delivery fee is set by JAM and checked again on the server before Paystack opens.</p><Link href="/bag" className="text-action">← Return to bag</Link></aside></form></main>;
 }
