@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api, getSession, refreshSession, signIn, signOut, signUp, type JamSession } from "@/lib/auth";
 
