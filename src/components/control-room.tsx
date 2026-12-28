@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/components/app-link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, getSession, refreshSession, type JamSession } from "@/lib/auth";
 type Product={id:string;name:string;sku:string|null;slug:string;brand_name:string|null;price_kobo:number;stock_quantity:number;is_published:boolean;is_featured:boolean;category_id:string|null;low_stock_threshold:number;short_description:string|null;description:string|null};
