@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/components/app-link";
 import { formatPrice, getCatalog, type JamCategory, type JamProduct } from "@/lib/catalog";
 import { FavouriteButton } from "@/components/shop-actions";
 
