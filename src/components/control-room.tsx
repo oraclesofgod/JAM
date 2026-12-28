@@ -91,7 +91,25 @@ export function ControlRoom(){
   }catch(e){setError(e instanceof Error?e.message:"Customer note could not be saved.")}
   finally{setBusy(false)}
  }
- async function saveTracking(e:React.FormEvent){e.preventDefault();if(!orderEditing)return;setBusy(true);setError("");try{await api("rpc/admin_update_order_tracking",{method:"POST",body:JSON.stringify({p_order_id:orderEditing.id,p_status:tracking.status,p_title:tracking.title,p_message:tracking.message||null,p_location:tracking.location||null,p_estimated_delivery_at:tracking.estimated_delivery_at||null,p_tracking_carrier:tracking.tracking_carrier||null,p_tracking_number:tracking.tracking_number||null,p_tracking_url:tracking.tracking_url||null,p_visible_to_customer:tracking.visible_to_customer})});setOrderEditing(null);setNotice("Order tracking update published.");await load()}catch(e){setError(e instanceof Error?e.message:"Tracking update failed.")}finally{setBusy(false)}}
+ async function saveTracking(e:React.FormEvent){
+  e.preventDefault();if(!orderEditing)return;setBusy(true);setError("");setNotice("");
+  try{
+   const eventId=await api("rpc/admin_update_order_tracking",{method:"POST",body:JSON.stringify({p_order_id:orderEditing.id,p_status:tracking.status,p_title:tracking.title,p_message:tracking.message||null,p_location:tracking.location||null,p_estimated_delivery_at:tracking.estimated_delivery_at||null,p_tracking_carrier:tracking.tracking_carrier||null,p_tracking_number:tracking.tracking_number||null,p_tracking_url:tracking.tracking_url||null,p_visible_to_customer:tracking.visible_to_customer})});
+   let emailNotice="";
+   if(tracking.visible_to_customer){
+    const current=await refreshSession();const base=import.meta.env.VITE_SUPABASE_URL;const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+    if(current&&base&&key){
+     try{
+      const response=await fetch(base+"/functions/v1/send-order-update",{method:"POST",headers:{"Content-Type":"application/json",apikey:key,Authorization:"Bearer "+current.access_token},body:JSON.stringify({order_id:orderEditing.id,event_id:String(eventId)})});
+      const result=await response.json().catch(()=>null);
+      emailNotice=response.ok&&result?.sent?" Customer notification email sent.":result?.reason==="resend_not_configured"?" Email notification is pending Resend configuration.":" Tracking is published; email notification needs attention.";
+     }catch{emailNotice=" Tracking is published; email notification needs attention."}
+    }
+   }
+   setOrderEditing(null);setNotice("Order tracking update published."+emailNotice);await load();
+  }catch(e){setError(e instanceof Error?e.message:"Tracking update failed.")}
+  finally{setBusy(false)}
+ }
  async function saveDeliveryZone(zone:DeliveryZone){
   const draft=zoneDrafts[zone.id]||{fee_kobo:zone.fee_kobo,eta_min_days:zone.eta_min_days,eta_max_days:zone.eta_max_days,is_enabled:zone.is_enabled};
   if(!Number.isSafeInteger(draft.fee_kobo)||draft.fee_kobo<0||!Number.isInteger(draft.eta_min_days)||draft.eta_min_days<0||!Number.isInteger(draft.eta_max_days)||draft.eta_max_days<draft.eta_min_days){setError("Check the delivery fee and estimated delivery-day range.");return}
