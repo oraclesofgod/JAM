@@ -39,7 +39,7 @@ export default function HomePage() {
               <span className="collection-number">{item.number}</span>
               <span className="collection-visual" aria-hidden="true"><i /></span>
               <span className="collection-meta"><span><strong>{item.name}</strong><small>{item.detail}</small></span><b aria-hidden="true">↗</b></span>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
