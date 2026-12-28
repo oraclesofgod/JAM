@@ -1,7 +1,5 @@
-"use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { CartBadge } from "@/components/cart-badge";
 
@@ -32,8 +30,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="announcement">A considered edit of things worth keeping.</div>
       <header className="site-header">
         <Link className="brand-mark" href="/" aria-label="JAM — home">
-          <Image className="logo-light" src="/brand/jam-mark-black.svg" alt="JAM" width={74} height={51} priority />
-          <Image className="logo-dark" src="/brand/jam-mark-white.svg" alt="" aria-hidden="true" width={74} height={51} priority />
+          <img className="logo-light" src="/brand/jam-mark-black.svg" alt="JAM" width={74} height={51} fetchPriority="high" />
+          <img className="logo-dark" src="/brand/jam-mark-white.svg" alt="" aria-hidden="true" width={74} height={51} fetchPriority="high" />
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <Link href="/shop">Shop</Link>
