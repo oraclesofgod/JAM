@@ -1,5 +1,4 @@
 import { readJamStorage, writeJamStorage, removeJamStorage } from "@/lib/storage";
-"use client";
 const URL=import.meta.env.VITE_SUPABASE_URL||"";
 const KEY=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY||"";
 const STORE="jam-auth-v1";
