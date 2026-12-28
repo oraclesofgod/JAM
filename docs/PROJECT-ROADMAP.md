@@ -87,7 +87,29 @@ The bag and favourites currently persist in the visitor's browser. Checkout is i
 Bag, delivery selection, payment integration and order confirmation.
 
 ## Milestone 5: Customer accounts
-Registration, authentication, profile, addresses and order history.
+
+### Implemented
+- [x] Customer registration and email/password sign-in using Supabase Auth
+- [x] Sign-out and browser-persisted auth session
+- [x] Refresh expiring access tokens before protected Data API requests
+- [x] Customer profile read and update through owner-scoped RLS
+- [x] Saved Nigerian delivery addresses, including default-address selection
+- [x] Customer order history with payment and fulfilment status
+- [x] Account entry points in desktop navigation and mobile dock
+- [x] Responsive account dashboard, sign-in and registration screens
+
+### Acceptance checks / dependencies
+- [ ] Configure Supabase Auth Site URL and redirect URLs for the final JAM domain
+- [ ] Confirm email confirmation and password reset settings / SMTP delivery
+- [ ] Verify signup profile trigger creates the matching customer_profiles row
+- [ ] Exercise sign-up, email confirmation, sign-in, refresh, sign-out and password recovery
+- [ ] Verify address default handling and profile updates under authenticated RLS
+- [ ] End-to-end test order history with a real verified order
+- [ ] Physical iOS Safari and Android account QA
+
+### Scope boundary
+Customer authentication and account data use the existing Supabase project and its current owner-scoped RLS policies. Guest checkout remains supported by the M4 interface. Favourite synchronisation across devices requires a dedicated customer-favourites table and RLS policy; the current favourites remain browser-local until that migration is reviewed and applied.
+
 
 ## Milestone 6: JAM Control Room
 Products, categories, stock, customers, orders, tracking, marketing and analytics.
