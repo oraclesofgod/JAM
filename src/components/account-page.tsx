@@ -31,6 +31,7 @@ export function AccountPage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [emailSubscribed, setEmailSubscribed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
@@ -45,14 +46,16 @@ export function AccountPage() {
     if (!current) { setLoading(false); return; }
     setLoading(true);
     try {
-      const [p, a, o] = await Promise.all([
+      const [p, a, o, consent] = await Promise.all([
         api("customer_profiles?select=id,display_name,email,phone,avatar_path&id=eq." + current.user.id),
         api("customer_addresses?select=*&order=is_default.desc,created_at.desc"),
         api("orders?select=id,order_number,status,payment_status,total_kobo,currency_code,placed_at,tracking_number&order=placed_at.desc"),
+        api("marketing_consents?select=is_subscribed&customer_id=eq." + current.user.id + "&channel=eq.email"),
       ]);
       setProfile(p?.[0] || null);
       setAddresses(a || []);
       setOrders(o || []);
+      setEmailSubscribed(consent?.[0]?.is_subscribed === true);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to load your account.");
     } finally { setLoading(false); }
@@ -96,6 +99,34 @@ export function AccountPage() {
       setNotice("Profile updated.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Profile update failed.");
+    } finally { setBusy(false); }
+  }
+
+  async function updateEmailConsent(enabled: boolean) {
+    if (!session) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const existing = await api("marketing_consents?select=id&customer_id=eq." + session.user.id + "&channel=eq.email");
+      const now = new Date().toISOString();
+      const values = {
+        is_subscribed: enabled,
+        consent_source: "account_settings",
+        consented_at: enabled ? now : null,
+        withdrawn_at: enabled ? null : now,
+      };
+      if (existing?.length) {
+        await api("marketing_consents?customer_id=eq." + session.user.id + "&channel=eq.email", {
+          method: "PATCH", body: JSON.stringify(values),
+        });
+      } else {
+        await api("marketing_consents", {
+          method: "POST", body: JSON.stringify({ ...values, customer_id: session.user.id, channel: "email" }),
+        });
+      }
+      setEmailSubscribed(enabled);
+      setNotice(enabled ? "You’re subscribed to JAM email updates." : "You’ve unsubscribed from JAM marketing emails.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Your email preference could not be updated.");
     } finally { setBusy(false); }
   }
 
@@ -226,6 +257,7 @@ export function AccountPage() {
             <label>Phone number<input type="tel" value={profile?.phone || ""} onChange={(event) => setProfile((p) => p ? { ...p, phone: event.target.value } : { id: session.user.id, display_name: null, email: session.user.email || null, phone: event.target.value, avatar_path: null })} /></label>
             <button className="jam-button jam-button--outline" disabled={busy}>Save details</button>
           </form>
+          <label className="checkout-consent account-marketing-consent"><input type="checkbox" checked={emailSubscribed} disabled={busy} onChange={(event) => void updateEmailConsent(event.target.checked)} /> Receive occasional JAM offers and product updates by email. You can unsubscribe at any time.</label>
         </section>
 
         <section className="account-panel">
