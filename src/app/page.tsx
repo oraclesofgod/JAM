@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/components/app-link";
 
 const collections = [
   { number: "01", name: "Fragrance", detail: "Scents that stay with you", tone: "fragrance" },
