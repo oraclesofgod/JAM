@@ -2,9 +2,22 @@ import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/catalog";
 import { ProductDetail } from "@/components/product-detail";
 
+const fallbackProductSlugs = [
+  "the-thoughtful-box","soft-focus-beauty-kit","dew-reset-serum","celebration-edit","little-luxuries-set",
+  "citrus-bloom","silk-oud","cedar-veil","pink-sunset-mist","vanilla-haze","cloud-nine-mist",
+  "heritage-leather-watch","meridian-steel-watch","solstice-classic-watch","amara-soft-shoulder-bag",
+  "noa-mini-crossbody","mila-structured-tote","silk-touch-body-oil","soft-glow","rose-velvet","amber-noir","santal-33"
+];
+
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
-  try { const data=await getCatalog(); return data.products.map((product)=>({slug:product.slug})); }
-  catch { return []; }
+  try {
+    const data = await getCatalog();
+    return data.products.length ? data.products.map((product) => ({ slug: product.slug })) : fallbackProductSlugs.map((slug) => ({ slug }));
+  } catch {
+    return fallbackProductSlugs.map((slug) => ({ slug }));
+  }
 }
 
 export default async function ProductPage({params}:{params:Promise<{slug:string}>}) {
