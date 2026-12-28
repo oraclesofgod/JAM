@@ -38,6 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav className="desktop-nav" aria-label="Main navigation">
           <Link href="/shop">Shop</Link>
           <Link href="/collections">Collections</Link>
+          <Link href="/favourites">Favourites</Link>
           <Link href="/#story">Our story</Link>
           <Link href="/#newsletter">Journal & updates</Link>
         </nav>
@@ -63,6 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/shop" aria-label="Shop"><span aria-hidden="true">◫</span><small>Shop</small></Link>
         <Link href="/collections" aria-label="Collections"><span aria-hidden="true">◇</span><small>Collections</small></Link>
         <Link href="/search" aria-label="Search"><span aria-hidden="true">⌕</span><small>Search</small></Link>
+        <Link href="/favourites" aria-label="Favourites"><span aria-hidden="true">♡</span><small>Saved</small></Link>
       </nav>
     </>
   );
