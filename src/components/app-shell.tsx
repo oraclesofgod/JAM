@@ -39,6 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/shop">Shop</Link>
           <Link href="/collections">Collections</Link>
           <Link href="/favourites">Favourites</Link>
+          <Link href="/account">Account</Link>
           <Link href="/#story">Our story</Link>
           <Link href="/#newsletter">Journal & updates</Link>
         </nav>
@@ -65,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link href="/collections" aria-label="Collections"><span aria-hidden="true">◇</span><small>Collections</small></Link>
         <Link href="/search" aria-label="Search"><span aria-hidden="true">⌕</span><small>Search</small></Link>
         <Link href="/favourites" aria-label="Favourites"><span aria-hidden="true">♡</span><small>Saved</small></Link>
+        <Link href="/account" aria-label="Account"><span aria-hidden="true">♙</span><small>Account</small></Link>
       </nav>
     </>
   );
