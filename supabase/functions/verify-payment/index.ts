@@ -57,6 +57,7 @@ Deno.serve(async (req: Request) => {
         p_amount_kobo: Number(data.amount),
         p_currency: String(data.currency || ""),
       });
+      await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-order-confirmation`, { method: "POST", headers: { ...adminHeaders(), "Content-Type": "application/json" }, body: JSON.stringify({ order_id: orderId }) }).catch(() => null);
       return reply(req, { status: "paid", order_id: orderId, reference, order_number: data.metadata?.order_number || null });
     }
     if (data.status === "failed" || data.status === "abandoned") {
