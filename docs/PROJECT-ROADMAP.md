@@ -11,7 +11,24 @@
 - [x] Execute CI and verify lint, TypeScript and production static build (GitHub Actions passed)
 
 ## Milestone 1: Design system and application shell
-Theme tokens, responsive navigation, reusable controls, page transitions, accessible focus states, reduced-motion support and mobile/tablet/desktop QA.
+
+### Implemented
+- [x] Central light/dark design tokens with persistent user theme selection
+- [x] Correct black/white JAM mark switching for light/dark surfaces
+- [x] Shared application shell with sticky desktop header
+- [x] Mobile bottom navigation with safe-area spacing
+- [x] Reusable accessible button primitive with solid, outline and quiet variants
+- [x] Keyboard skip link, visible focus states and reduced-motion support
+- [x] Responsive layout breakpoints and theme-aware component surfaces
+- [x] GitHub Actions lint, TypeScript and static production build passed
+
+### Remaining acceptance checks
+- [ ] Physical iOS Safari visual and interaction QA
+- [ ] Physical Android visual and interaction QA
+- [ ] Tablet and desktop viewport review
+- [ ] Final logo asset fidelity check against original supplied masters
+
+Implementation is committed. Do not mark M1 fully accepted until the remaining device and brand-fidelity checks pass.
 
 ## Milestone 2: Storefront
 Homepage, shop, collections, categories, search and product discovery.
