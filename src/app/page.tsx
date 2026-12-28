@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const collections = [
   { number: "01", name: "Fragrance", detail: "Scents that stay with you", tone: "fragrance" },
   { number: "02", name: "Watches & jewellery", detail: "The finishing details", tone: "jewellery" },
@@ -9,7 +11,7 @@ export default function HomePage() {
     <main>
       <div className="announcement">A considered edit of things worth keeping.</div>
       <header className="site-header">
-        <a className="wordmark" href="/" aria-label="JAM home">JAM<span>®</span></a>
+        <Link className="wordmark" href="/" aria-label="JAM home">JAM<span>®</span></Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#collections">Discover</a>
           <a href="#story">Our point of view</a>
@@ -67,7 +69,7 @@ export default function HomePage() {
         <a className="primary-link" href="mailto:hello@jomi.example?subject=Keep%20me%20updated">Stay in the loop <span aria-hidden="true">↗</span></a>
       </section>
 
-      <footer className="site-footer"><a className="wordmark" href="/">JAM<span>®</span></a><span>Jomi’s Aura & Mart</span><span>© {new Date().getFullYear()} JAM</span></footer>
+      <footer className="site-footer"><Link className="wordmark" href="/">JAM<span>®</span></Link><span>Jomi’s Aura & Mart</span><span>© {new Date().getFullYear()} JAM</span></footer>
     </main>
   );
 }
