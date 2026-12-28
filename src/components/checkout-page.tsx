@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { formatPrice } from "@/lib/catalog";
 import { getCart, type CartLine } from "@/lib/shop-state";
+import { refreshSession } from "@/lib/auth";
 
 export function CheckoutPage() {
  const [lines,setLines]=useState<CartLine[]>([]);
@@ -18,7 +19,10 @@ export function CheckoutPage() {
  async function submit(e:React.FormEvent){e.preventDefault();setError("");setBusy(true);try{
   const base=import.meta.env.VITE_SUPABASE_URL;const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if(!base||!key)throw new Error("Secure checkout is not configured yet.");
-  const response=await fetch(base+"/functions/v1/create-checkout",{method:"POST",headers:{"Content-Type":"application/json",apikey:key},body:JSON.stringify({idempotency_key:idempotencyKey,customer:{name:form.name,phone:form.phone,email:form.email},shipping_address:{address_line1:form.address,address_line2:form.landmark,city:form.city,state:form.state,country_code:"NG"},delivery_note:form.note,items:lines.map(line=>({product_id:line.productId,quantity:line.quantity})),payment_provider:"paystack"})});
+  const session=await refreshSession();
+  const headers:Record<string,string>={"Content-Type":"application/json",apikey:key};
+  if(session?.access_token)headers.Authorization=`Bearer ${session.access_token}`;
+  const response=await fetch(base+"/functions/v1/create-checkout",{method:"POST",headers,body:JSON.stringify({idempotency_key:idempotencyKey,customer:{name:form.name,phone:form.phone,email:form.email},shipping_address:{address_line1:form.address,address_line2:form.landmark,city:form.city,state:form.state,country_code:"NG"},delivery_note:form.note,items:lines.map(line=>({product_id:line.productId,quantity:line.quantity})),payment_provider:"paystack"})});
   const data=await response.json();if(!response.ok){if(response.status===400||response.status===502)setIdempotencyKey(crypto.randomUUID());throw new Error(data.error||"Checkout could not be started.");}
   if(data.authorization_url){window.location.assign(data.authorization_url);return;}throw new Error("Payment provider did not return a checkout link.");
  }catch(err){setError(err instanceof Error?err.message:"Checkout could not be started.");setBusy(false);}}
