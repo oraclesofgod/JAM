@@ -2,6 +2,7 @@
 import { AppLink as Link } from "@/components/app-link";
 import { useEffect, useState } from "react";
 import { CartBadge } from "@/components/cart-badge";
+import { readJamStorage, writeJamStorage } from "@/lib/storage";
 
 type Theme = "light" | "dark";
 
@@ -9,7 +10,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("jam-theme");
+    const saved = readJamStorage("jam-theme");
     const initial: Theme = saved === "dark" || saved === "light"
       ? saved
       : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -21,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const next: Theme = theme === "light" ? "dark" : "light";
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("jam-theme", next);
+    writeJamStorage("jam-theme", next);
   }
 
   return (
