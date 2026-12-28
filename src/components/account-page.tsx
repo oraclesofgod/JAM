@@ -105,12 +105,12 @@ export function AccountPage() {
     if (!session) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const existing = await api("marketing_consents?select=id&customer_id=eq." + session.user.id + "&channel=eq.email");
+      const existing = await api("marketing_consents?select=id,consented_at&customer_id=eq." + session.user.id + "&channel=eq.email");
       const now = new Date().toISOString();
       const values = {
         is_subscribed: enabled,
         consent_source: "account_settings",
-        consented_at: enabled ? now : null,
+        consented_at: enabled ? now : existing?.[0]?.consented_at || null,
         withdrawn_at: enabled ? null : now,
       };
       if (existing?.length) {
