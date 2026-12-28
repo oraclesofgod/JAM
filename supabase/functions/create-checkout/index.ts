@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const corsHeaders = {
-  "Access-Control-Allow-Headers": "apikey, content-type, x-client-info",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 };
@@ -61,6 +61,17 @@ Deno.serve(async (req: Request) => {
   if (!Number.isSafeInteger(deliveryFee) || deliveryFee < 0) return response(req, { error: "JAM delivery configuration is invalid." }, 503);
 
   try {
+    let customerId: string | null = null;
+    const authorization = req.headers.get("authorization");
+    if (authorization) {
+      const authCheck = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, {
+        headers: { apikey: req.headers.get("apikey") || "", Authorization: authorization },
+      });
+      if (!authCheck.ok) return response(req, { error: "Your customer session is no longer valid. Sign in again or continue as a guest." }, 401);
+      const authenticatedUser = await authCheck.json();
+      customerId = authenticatedUser.id || null;
+    }
+
     const body = await req.json();
     const idempotencyKey = String(body.idempotency_key || "");
     const customer = body.customer || {};
@@ -84,6 +95,7 @@ Deno.serve(async (req: Request) => {
         quantity: Number(item.quantity),
       })),
       p_delivery_fee_kobo: deliveryFee,
+      p_customer_id: customerId,
     });
     const order = Array.isArray(created) ? created[0] : created;
     if (!order?.payment_reference || !order?.total_kobo) throw new Error("The order could not be prepared.");
