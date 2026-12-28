@@ -8,7 +8,7 @@
 - [x] CI workflow for lint, typecheck and production build
 - [x] Black and white transparent JAM marks in the public asset directory
 - [x] Brand asset usage rules and project delivery roadmap
-- [ ] Execute CI and verify a clean production build (pending GitHub Actions run)
+- [x] Execute CI and verify lint, TypeScript and production static build (GitHub Actions passed)
 
 ## Milestone 1: Design system and application shell
 Theme tokens, responsive navigation, reusable controls, page transitions, accessible focus states, reduced-motion support and mobile/tablet/desktop QA.
