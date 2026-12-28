@@ -38,12 +38,13 @@ Deno.serve(async (req: Request) => {
     const event = JSON.parse(raw);
     const data = event.data || {};
     if (event.event === "charge.success" && data.reference) {
-      await rpc("mark_paystack_paid", {
+      const orderId = await rpc("mark_paystack_paid", {
         p_payment_reference: String(data.reference),
         p_provider_reference: String(data.id),
         p_amount_kobo: Number(data.amount),
         p_currency: String(data.currency || ""),
       });
+      await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/send-order-confirmation`, { method: "POST", headers: { ...adminHeaders(), "Content-Type": "application/json" }, body: JSON.stringify({ order_id: orderId }) }).catch(() => null);
     } else if (event.event === "charge.failed" && data.reference) {
       await rpc("release_pending_checkout", { p_payment_reference: String(data.reference), p_reason: "payment_failed" });
     }
