@@ -120,7 +120,7 @@ Customer authentication and account data use the existing Supabase project and i
 - [x] Order list and customer-visible tracking updates through the existing admin RPC
 - [x] Customer directory with contact details
 - [x] Inventory adjustments with inventory movement records
-- [x] Email-consent subscriber count; campaign sending remains disabled until a provider is configured
+- [x] Email-consent subscriber count and newsletter campaign draft creation/listing; sending remains disabled until a provider is configured
 - [x] Responsive mobile, tablet and desktop layouts
 
 ### Acceptance checks / dependencies
@@ -130,10 +130,11 @@ Customer authentication and account data use the existing Supabase project and i
 - [ ] Verify tracking events appear in customer order history
 - [ ] Confirm customer directory access is restricted to admin role
 - [ ] Configure an email provider before enabling campaign sending
+- [ ] Add customer address and internal-note detail views; complete category administration
 - [ ] Physical iOS Safari, Android, tablet and desktop QA
 
 ### Scope boundary
-The Control Room uses existing admin_users membership and existing RLS policies; no database schema changes, role grants or service-role credentials were introduced. Product removal is intentionally not exposed as a destructive delete. Product media uploads, campaign delivery, refunds and advanced analytics remain outside this first operational surface.
+The Control Room uses existing admin_users membership and existing RLS policies; no database schema changes, role grants or service-role credentials were introduced. Product removal is intentionally not exposed as a destructive delete. Product media uploads, campaign delivery, refunds and advanced analytics remain outside this first operational surface. Customer address and note detail views, plus full category administration, remain follow-up work.
 
 ## Milestone 7: Backend and security
 Audit and integrate the existing Supabase project; review RLS, functions, roles and least-privilege access before launch.
