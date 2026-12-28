@@ -79,6 +79,9 @@ The catalogue uses live published product records; products with zero stock are 
 ### Scope boundary
 The bag and favourites currently persist in the visitor's browser. Checkout is intentionally disabled until M4 implements verified inventory validation, delivery and payment. Favourites are not yet synchronised to customer accounts; account sync belongs in M5.
 
+**Build configuration note (2026-12-28):** CI lint, typecheck and static build pass. However, the latest GitHub Actions logs show both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are empty. The build therefore used the known-product-slug fallback rather than fetching the live product list. Product detail pages will be populated only when both values are present in the build environment. M3 is implemented but live-catalogue generation and device acceptance remain pending.
+
+
 
 ## Milestone 4: Shopping and checkout
 Bag, delivery selection, payment integration and order confirmation.
