@@ -6,6 +6,10 @@ type Product={id:string;name:string;sku:string|null;slug:string;brand_name:strin
 type Category={id:string;name:string;is_active:boolean};
 type Order={id:string;order_number:string;customer_name:string;customer_email:string;customer_phone:string;status:string;payment_status:string;total_kobo:number;currency_code:string;placed_at:string;tracking_number:string|null};
 type Customer={id:string;display_name:string|null;email:string|null;phone:string|null;avatar_path:string|null;created_at:string};
+type CustomerAddress={id:string;label:string;recipient_name:string;phone:string;address_line1:string;address_line2:string|null;city:string;state:string;is_default:boolean};
+type CustomerOrder={id:string;order_number:string;status:string;payment_status:string;total_kobo:number;placed_at:string};
+type CustomerNote={id:string;note:string;created_at:string};
+type CustomerComm={id:string;channel:string;direction:string;subject:string|null;summary:string;created_at:string};
 type Campaign={id:string;name:string;channel:string;subject:string|null;preview_text:string|null;status:string;created_at:string};
 type Tab="overview"|"products"|"orders"|"customers"|"inventory"|"marketing";
 const money=(k:number)=>new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:0}).format((k||0)/100);
@@ -13,7 +17,7 @@ const statuses=["pending","confirmed","processing","ready_for_dispatch","shipped
 export function ControlRoom(){
  const [session,setSession]=useState<JamSession|null>(null),[allowed,setAllowed]=useState(false),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [tab,setTab]=useState<Tab>("overview"),[products,setProducts]=useState<Product[]>([]),[categories,setCategories]=useState<Category[]>([]),[orders,setOrders]=useState<Order[]>([]),[customers,setCustomers]=useState<Customer[]>([]),[subscribers,setSubscribers]=useState(0),[campaigns,setCampaigns]=useState<Campaign[]>([]);
- const [editing,setEditing]=useState<Product|null>(null),[orderEditing,setOrderEditing]=useState<Order|null>(null),[query,setQuery]=useState(""),[imageBusy,setImageBusy]=useState(false),[selectedCustomer,setSelectedCustomer]=useState<Customer|null>(null),[customerAddresses,setCustomerAddresses]=useState<any[]>([]),[customerOrders,setCustomerOrders]=useState<any[]>([]),[customerNotes,setCustomerNotes]=useState<any[]>([]),[customerComms,setCustomerComms]=useState<any[]>([]),[newCustomerNote,setNewCustomerNote]=useState("");
+ const [editing,setEditing]=useState<Product|null>(null),[orderEditing,setOrderEditing]=useState<Order|null>(null),[query,setQuery]=useState(""),[imageBusy,setImageBusy]=useState(false),[selectedCustomer,setSelectedCustomer]=useState<Customer|null>(null),[customerAddresses,setCustomerAddresses]=useState<CustomerAddress[]>([]),[customerOrders,setCustomerOrders]=useState<CustomerOrder[]>([]),[customerNotes,setCustomerNotes]=useState<CustomerNote[]>([]),[customerComms,setCustomerComms]=useState<CustomerComm[]>([]),[newCustomerNote,setNewCustomerNote]=useState("");
  const [campaign,setCampaign]=useState({name:"",subject:"",preview_text:"",body_content:""});
  const [tracking,setTracking]=useState({status:"processing",title:"Order update",message:"",location:"",estimated_delivery_at:"",tracking_carrier:"",tracking_number:"",tracking_url:"",visible_to_customer:true});
  const blank:Product={id:"",name:"",sku:"",slug:"",brand_name:"",price_kobo:0,stock_quantity:0,is_published:false,is_featured:false,category_id:null,low_stock_threshold:3,short_description:"",description:""};
@@ -26,6 +30,29 @@ export function ControlRoom(){
  const filteredOrders=useMemo(()=>orders.filter(o=>(o.order_number+" "+o.customer_name+" "+o.customer_email).toLowerCase().includes(query.toLowerCase())),[orders,query]);
  const lowStock=products.filter(p=>p.stock_quantity<=p.low_stock_threshold),paid=orders.filter(o=>o.payment_status==="paid").reduce((n,o)=>n+Number(o.total_kobo||0),0);
  async function saveProduct(e:React.FormEvent){e.preventDefault();if(!editing)return;setBusy(true);setError("");try{const payload={name:editing.name,sku:editing.sku||null,slug:editing.slug||editing.name.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),brand_name:editing.brand_name||null,price_kobo:Number(editing.price_kobo),is_published:editing.is_published,is_featured:editing.is_featured,category_id:editing.category_id||null,low_stock_threshold:Number(editing.low_stock_threshold),short_description:editing.short_description||null,description:editing.description||null};if(editing.id)await api("products?id=eq."+editing.id,{method:"PATCH",body:JSON.stringify(payload)});else await api("products",{method:"POST",body:JSON.stringify(payload)});setEditing(null);setNotice("Product saved.");await load()}catch(e){setError(e instanceof Error?e.message:"Product could not be saved.")}finally{setBusy(false)}}
+ async function archiveProduct(p:Product){
+  if(!window.confirm(`Archive ${p.name}? It will be hidden from the storefront but retained for order history.`))return;
+  setBusy(true);setError("");setNotice("");
+  try{await api("products?id=eq."+p.id,{method:"PATCH",body:JSON.stringify({archived_at:new Date().toISOString(),is_published:false})});setNotice("Product archived. Historical order records remain intact.");await load()}
+  catch(e){setError(e instanceof Error?e.message:"Product could not be archived.")}finally{setBusy(false)}
+ }
+ async function uploadProductImage(file:File){
+  if(!editing?.id)return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){setError("Choose a JPG, PNG or WebP image under 8 MB.");return}
+  const current=await refreshSession();const base=import.meta.env.VITE_SUPABASE_URL;const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if(!current||!base||!key){setError("Your admin session has expired. Sign in again.");return}
+  setImageBusy(true);setError("");setNotice("");
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const path=`${editing.id}/${crypto.randomUUID()}-${safeName}`;
+  const encoded=path.split("/").map(encodeURIComponent).join("/");
+  try{
+   const uploaded=await fetch(`${base}/storage/v1/object/jam-product-media/${encoded}`,{method:"POST",headers:{apikey:key,Authorization:`Bearer ${current.access_token}`,"Content-Type":file.type,"x-upsert":"false"},body:file});
+   const uploadData=await uploaded.json().catch(()=>null);if(!uploaded.ok)throw new Error(uploadData?.message||"Product image upload failed.");
+   await api("product_images?product_id=eq."+editing.id+"&is_primary=eq.true",{method:"PATCH",body:JSON.stringify({is_primary:false})});
+   const publicUrl=`${base}/storage/v1/object/public/jam-product-media/${encoded}`;
+   await api("product_images",{method:"POST",body:JSON.stringify({product_id:editing.id,storage_path:path,external_url:publicUrl,alt_text:editing.name,is_primary:true,sort_order:0})});
+   setNotice("Product image uploaded and set as the primary image.");await load();
+  }catch(e){setError(e instanceof Error?e.message:"Product image upload failed.")}finally{setImageBusy(false)}
+ }
  async function updateStock(p:Product,delta:number){const next=p.stock_quantity+delta;if(next<0)return;setBusy(true);setError("");try{await api("products?id=eq."+p.id,{method:"PATCH",body:JSON.stringify({stock_quantity:next})});setNotice("Stock updated. The database inventory trigger records the movement.");await load()}catch(e){setError(e instanceof Error?e.message:"Stock update failed. Check inventory permissions.")}finally{setBusy(false)}}
  async function viewCustomer(customer:Customer){
   setSelectedCustomer(customer);setNewCustomerNote("");setBusy(true);setError("");
