@@ -10,6 +10,7 @@ export function CheckoutPage() {
  const [error,setError]=useState("");
  const [form,setForm]=useState({name:"",phone:"",email:"",address:"",landmark:"",city:"",state:"",note:""});
  const [consent,setConsent]=useState(false);
+ const [idempotencyKey]=useState(()=>crypto.randomUUID());
  const subtotal=useMemo(()=>lines.reduce((sum,line)=>sum+line.priceKobo*line.quantity,0),[lines]);
  useEffect(()=>setLines(getCart()),[]);
  const set=(key:keyof typeof form,value:string)=>setForm(old=>({...old,[key]:value}));
@@ -17,7 +18,7 @@ export function CheckoutPage() {
  async function submit(e:React.FormEvent){e.preventDefault();setError("");setBusy(true);try{
   const base=import.meta.env.VITE_SUPABASE_URL;const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if(!base||!key)throw new Error("Secure checkout is not configured yet.");
-  const response=await fetch(base+"/functions/v1/create-checkout",{method:"POST",headers:{"Content-Type":"application/json",apikey:key,Authorization:"Bearer "+key},body:JSON.stringify({customer:{name:form.name,phone:form.phone,email:form.email},shipping_address:{address_line1:form.address,address_line2:form.landmark,city:form.city,state:form.state,country_code:"NG"},delivery_note:form.note,items:lines.map(line=>({product_id:line.productId,quantity:line.quantity})),payment_provider:"paystack"})});
+  const response=await fetch(base+"/functions/v1/create-checkout",{method:"POST",headers:{"Content-Type":"application/json",apikey:key},body:JSON.stringify({idempotency_key:idempotencyKey,customer:{name:form.name,phone:form.phone,email:form.email},shipping_address:{address_line1:form.address,address_line2:form.landmark,city:form.city,state:form.state,country_code:"NG"},delivery_note:form.note,items:lines.map(line=>({product_id:line.productId,quantity:line.quantity})),payment_provider:"paystack"})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||"Checkout could not be started.");
   if(data.authorization_url){window.location.assign(data.authorization_url);return;}throw new Error("Payment provider did not return a checkout link.");
  }catch(err){setError(err instanceof Error?err.message:"Checkout could not be started.");setBusy(false);}}
