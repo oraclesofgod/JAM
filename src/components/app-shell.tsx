@@ -36,8 +36,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <Link href="/collections">Discover</Link>
-          <a href="/#story">Our story</a>
-          <a href="/#newsletter">Journal & updates</a>
+          <Link href="/#story">Our story</Link>
+          <Link href="/#newsletter">Journal & updates</Link>
         </nav>
         <div className="header-actions">
           <Link className="search-link" href="/search" aria-label="Search the collection"><span aria-hidden="true">⌕</span><span>Search</span></Link>
@@ -59,8 +59,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="mobile-dock" aria-label="Quick navigation">
         <Link href="/" aria-label="Home"><span aria-hidden="true">⌂</span><small>Home</small></Link>
         <Link href="/collections" aria-label="Discover"><span aria-hidden="true">⌕</span><small>Discover</small></Link>
-        <a href="/#story" aria-label="Our story"><span aria-hidden="true">◇</span><small>Our story</small></a>
-        <a href="/#newsletter" aria-label="Updates"><span aria-hidden="true">✳</span><small>Updates</small></a>
+        <Link href="/#story" aria-label="Our story"><span aria-hidden="true">◇</span><small>Our story</small></Link>
+        <Link href="/#newsletter" aria-label="Updates"><span aria-hidden="true">✳</span><small>Updates</small></Link>
       </nav>
     </>
   );
