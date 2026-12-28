@@ -13,7 +13,7 @@ export function CheckoutPage() {
  const subtotal=useMemo(()=>lines.reduce((sum,line)=>sum+line.priceKobo*line.quantity,0),[lines]);
  useEffect(()=>setLines(getCart()),[]);
  const set=(key:keyof typeof form,value:string)=>setForm(old=>({...old,[key]:value}));
- const valid=lines.length>0&&Object.values({...form,landmark:"",note:""}).every(v=>v.trim())&&/^\\S+@\\S+\\.\\S+$/.test(form.email)&&/^\\+?[0-9\\s()-]{7,18}$/.test(form.phone)&&consent;
+ const valid=lines.length>0&&Object.values({...form,landmark:"",note:""}).every(v=>v.trim())&&/^\S+@\S+\.\S+$/.test(form.email)&&/^\+?[0-9\s()-]{7,18}$/.test(form.phone)&&consent;
  async function submit(e:React.FormEvent){e.preventDefault();setError("");setBusy(true);try{
   const base=import.meta.env.VITE_SUPABASE_URL;const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if(!base||!key)throw new Error("Secure checkout is not configured yet.");
