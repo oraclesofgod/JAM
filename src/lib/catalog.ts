@@ -13,7 +13,7 @@ async function rest<T>(path: string): Promise<T> {
   if (!baseUrl || !publishableKey) throw new Error("The JAM catalogue connection is not configured yet.");
   const response = await fetch(`${baseUrl}/rest/v1/${path}`, {
     headers: { apikey: publishableKey, Authorization: `Bearer ${publishableKey}` },
-    cache: "no-store"
+    cache: typeof window === "undefined" ? "force-cache" : "no-store"
   });
   if (!response.ok) throw new Error("We couldn't load the catalogue. Please try again.");
   return response.json() as Promise<T>;
