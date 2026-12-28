@@ -1,6 +1,6 @@
 "use client";
-const URL=process.env.NEXT_PUBLIC_SUPABASE_URL||"";
-const KEY=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||"";
+const URL=import.meta.env.VITE_SUPABASE_URL||"";
+const KEY=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY||"";
 const STORE="jam-auth-v1";
 export type JamSession={access_token:string;refresh_token:string;expires_at?:number;user:{id:string;email?:string}};
 export function getSession():JamSession|null{if(typeof window==="undefined")return null;try{const s=JSON.parse(localStorage.getItem(STORE)||"null") as JamSession|null;if(!s)return null;if(s.expires_at&&s.expires_at<Date.now()/1000+30)return s;return s}catch{return null}}
