@@ -1,12 +1,14 @@
 # JAM — Jomi’s Aura & Mart
 
-A clean, mobile-first storefront foundation for JAM.
+Premium, mobile-first JAM storefront.
 
 ## Stack
-- Next.js App Router
-- React 19
+- Vite 5
+- React 18.3
 - TypeScript
-- Static HTML export for deployment portability
+- React Router 6
+- Supabase public Data API and Auth
+- Vercel static hosting with SPA route fallback
 
 ## Local development
 ```bash
@@ -22,11 +24,15 @@ npm run build
 ```
 
 ## Environment
-Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` plus `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. The catalogue reads active categories, published products and their primary images from the existing JAM Supabase project through the public Data API. The publishable key is designed for browser use and is constrained by RLS. Never expose a Supabase secret/service-role key in client code. Add the same two variables to the deployment build environment before publishing.
+Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The publishable key is browser-safe and constrained by Supabase RLS. Never expose a service-role/secret key in browser code.
 
-## Architecture principles
-- Keep the storefront independent from the legacy `jam-commerce` repository.
-- Preserve the existing Supabase project and audit its schema, policies and functions before connecting.
-- Keep customer and admin experiences responsive from mobile upward.
-- Do not depend on a client-side service worker for first render.
-- Validate real-device Safari and hosting reachability separately from browser rendering tests.
+The Vite configuration temporarily accepts the existing `NEXT_PUBLIC_SUPABASE_*` deployment variables as a compatibility bridge, so the current Vercel environment does not need to be replaced during this migration.
+
+## Hosting
+Vercel serves the Vite build from `dist/` and rewrites application routes to `index.html` for React Router. The app remains a static client application; payment initialization, verification and email delivery must stay in audited server-side Supabase Edge Functions.
+
+## Migration safeguards
+- The existing JAM Supabase project, data, RLS policies and migration history are retained.
+- The legacy `jam-commerce` repository is untouched.
+- Existing storefront, customer account, bag, favourites, checkout foundation and Control Room components are retained.
+- Product detail pages now resolve from the live catalogue at runtime instead of depending on Next.js build-time static route generation.

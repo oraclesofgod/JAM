@@ -1,0 +1,11 @@
+{
+  "name": "JAM — Jomi’s Aura & Mart",
+  "short_name": "JAM",
+  "description": "A considered edit of fragrance, accessories and everyday luxuries.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
