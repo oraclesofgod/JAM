@@ -326,3 +326,5 @@ a:focus-visible,button:focus-visible{outline:2px solid #7da9b8;outline-offset:4p
 @media(max-width:760px){.cr-delivery-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cr-delivery-state{grid-column:1/-1}.cr-delivery-row button{grid-column:1/-1;width:100%}}
 
 .cr-review-flag,.account-review-note{display:inline-block;font-size:10px;line-height:1.5;color:#9b5b24;background:#f4eadc;padding:4px 7px;border-radius:4px}.account-review-note{margin-top:6px;max-width:300px}
+
+.cr-customer-heading{display:flex;align-items:center;gap:12px}.cr-customer-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
