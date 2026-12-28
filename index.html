@@ -11,6 +11,81 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
     <title>JAM — Jomi’s Aura & Mart</title>
+  <script>
+(() => {
+  let appReady = false;
+  let diagnosticPanel = null;
+  let startupTimer = 0;
+  const collect = (reason) => {
+    const nav = navigator;
+    const connection = nav.connection || nav.mozConnection || nav.webkitConnection || null;
+    const resources = performance.getEntriesByType("resource")
+      .filter((entry) => /\/assets\/|\.m?js(?:\?|$)|\.css(?:\?|$)/i.test(entry.name))
+      .slice(-12)
+      .map((entry) => ({ resource: entry.name.split("?")[0].split("/").slice(-2).join("/"), durationMs: Math.round(entry.duration), transferBytes: entry.transferSize || 0 }));
+    return {
+      application: "JAM",
+      diagnosticVersion: 1,
+      timestamp: new Date().toISOString(),
+      reason: String(reason || "Application did not become ready."),
+      page: location.origin + location.pathname,
+      documentState: document.readyState,
+      onlineHint: nav.onLine,
+      browser: nav.userAgent,
+      language: nav.language,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      viewport: { width: innerWidth, height: innerHeight, pixelRatio: devicePixelRatio || 1 },
+      screen: { width: screen.width, height: screen.height, colorDepth: screen.colorDepth },
+      connection: connection ? { effectiveType: connection.effectiveType || null, downlink: connection.downlink || null, rtt: connection.rtt || null, saveData: !!connection.saveData } : null,
+      resources,
+    };
+  };
+  const show = (reason, startup = false) => {
+    if (diagnosticPanel) return;
+    const report = collect(reason);
+    diagnosticPanel = document.createElement("section");
+    diagnosticPanel.id = "jam-runtime-diagnostics";
+    diagnosticPanel.dataset.startup = startup ? "true" : "false";
+    diagnosticPanel.setAttribute("role", "alertdialog");
+    diagnosticPanel.setAttribute("aria-modal", "true");
+    diagnosticPanel.setAttribute("aria-labelledby", "jam-diagnostic-title");
+    diagnosticPanel.style.cssText = "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:18px;background:rgba(12,14,13,.94);color:#f8f7f2;font:14px/1.6 system-ui,sans-serif";
+    diagnosticPanel.innerHTML = '<div style="width:min(100%,720px);max-height:90dvh;overflow:auto;padding:clamp(20px,4vw,34px);background:#1b1e1c;border:1px solid #454a46;box-shadow:0 24px 90px #0008"><p style="font-size:10px;letter-spacing:.2em;color:#b9c6bc">JAM / RUNTIME DIAGNOSTICS</p><h1 id="jam-diagnostic-title" style="font-size:clamp(25px,5vw,38px);line-height:1.1;margin:10px 0">We could not start JAM.</h1><p style="color:#d0d4d0">The browser reached the storefront page, but the application did not initialize correctly. This report contains device, browser and asset-loading diagnostics only; it does not include account tokens or saved customer data.</p><pre id="jam-diagnostic-report" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:34vh;overflow:auto;padding:14px;background:#111412;border:1px solid #383e39;color:#d9e2da;font:11px/1.5 ui-monospace,monospace"></pre><div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:16px"><button id="jam-diagnostic-copy" style="padding:12px 16px;background:#f4f2eb;color:#1b1e1c;border:0;font-weight:650">Copy diagnostic report</button><button id="jam-diagnostic-reload" style="padding:12px 16px;background:transparent;color:#f4f2eb;border:1px solid #707771">Reload JAM</button><button id="jam-diagnostic-close" style="padding:12px 16px;background:transparent;color:#bfc6c0;border:0">Close</button></div><p id="jam-diagnostic-copy-status" aria-live="polite" style="font-size:11px;color:#aeb9b0"></p></div>';
+    document.body.appendChild(diagnosticPanel);
+    diagnosticPanel.querySelector("#jam-diagnostic-report").textContent = JSON.stringify(report, null, 2);
+    diagnosticPanel.querySelector("#jam-diagnostic-copy").addEventListener("click", async () => {
+      const text = JSON.stringify(report, null, 2);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+        else {
+          const input = document.createElement("textarea"); input.value = text; input.style.position = "fixed"; input.style.opacity = "0";
+          document.body.appendChild(input); input.select(); document.execCommand("copy"); input.remove();
+        }
+        diagnosticPanel.querySelector("#jam-diagnostic-copy-status").textContent = "Diagnostic report copied.";
+      } catch { diagnosticPanel.querySelector("#jam-diagnostic-copy-status").textContent = "Copy was blocked by the browser. Select and copy the report above."; }
+    });
+    diagnosticPanel.querySelector("#jam-diagnostic-reload").addEventListener("click", () => location.reload());
+    diagnosticPanel.querySelector("#jam-diagnostic-close").addEventListener("click", () => diagnosticPanel.remove());
+  };
+  window.addEventListener("error", (event) => {
+    const target = event.target && event.target !== window ? (event.target.src || event.target.href || event.target.tagName) : "";
+    show(event.message || (target ? "A page asset failed to load: " + target : "A browser runtime error occurred."));
+  }, true);
+  window.addEventListener("unhandledrejection", (event) => {
+    const value = event.reason;
+    show(value && (value.stack || value.message) || String(value || "Unhandled asynchronous error."));
+  });
+  window.addEventListener("offline", () => show("The browser reported that the device went offline during startup."));
+  window.addEventListener("jam:app-ready", () => {
+    appReady = true;
+    window.clearTimeout(startupTimer);
+    if (diagnosticPanel && diagnosticPanel.dataset.startup === "true") diagnosticPanel.remove();
+  });
+  startupTimer = window.setTimeout(() => {
+    if (!appReady) show("JAM did not signal a successful application startup within 12 seconds.", true);
+  }, 12000);
+})();
+</script>
   </head>
   <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
 </html>
