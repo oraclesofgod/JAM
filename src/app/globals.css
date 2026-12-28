@@ -300,3 +300,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #7da9b8;outline-offset:4p
 .account-avatar-row input[type=file]{position:absolute;inset:0;width:100%;height:100%;min-height:0!important;padding:0!important;opacity:0;cursor:pointer}
 .saved-address-actions{display:flex;gap:8px;margin-top:6px}
 .saved-address-actions button{border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 12px;font:10px var(--sans);cursor:pointer}
+
+.cr-row-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cr-image-upload{display:grid;gap:8px;padding:15px;border:1px solid var(--line)}
+.cr-form input[type=file]{min-height:0;padding:9px;background:var(--paper)}
