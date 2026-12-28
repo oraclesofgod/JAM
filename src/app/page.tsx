@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const collections = [
   { number: "01", name: "Fragrance", detail: "Scents that stay with you", tone: "fragrance" },
   { number: "02", name: "Watches & jewellery", detail: "The finishing details", tone: "jewellery" },
@@ -13,7 +15,7 @@ export default function HomePage() {
           <p className="eyebrow">JOMI’S AURA & MART · EST. WITH INTENTION</p>
           <h1 id="hero-title">A little more<br /><em>you.</em></h1>
           <p className="hero-description">Personal style is in the details. Find the fragrance, finishing touch and everyday luxury that feels unmistakably yours.</p>
-          <a className="primary-link" href="#collections">Explore the collection <span aria-hidden="true">↗</span></a>
+          <Link className="primary-link" href="/shop">Explore the collection <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="hero-art" aria-label="Editorial still life composition">
           <div className="art-orbit orbit-one" />
@@ -33,7 +35,7 @@ export default function HomePage() {
         </div>
         <div className="collection-grid">
           {collections.map((item) => (
-            <a className={`collection-card ${item.tone}`} href="#shop" key={item.number}>
+            <Link className={`collection-card ${item.tone}`} href={item.tone === "fragrance" ? "/collections/perfumes" : item.tone === "jewellery" ? "/collections/watches" : "/collections/bags"} key={item.number}>
               <span className="collection-number">{item.number}</span>
               <span className="collection-visual" aria-hidden="true"><i /></span>
               <span className="collection-meta"><span><strong>{item.name}</strong><small>{item.detail}</small></span><b aria-hidden="true">↗</b></span>
@@ -50,7 +52,7 @@ export default function HomePage() {
 
       <section className="newsletter section-wrap" id="newsletter">
         <div><p className="eyebrow">THE GOOD THINGS FIRST</p><h2>A note from JAM.</h2><p>New arrivals, thoughtful finds and little moments of inspiration.</p></div>
-        <a className="primary-link" href="mailto:hello@jomi.example?subject=Keep%20me%20updated">Stay in the loop <span aria-hidden="true">↗</span></a>
+        <Link className="primary-link" href="/search">Find your next favourite <span aria-hidden="true">↗</span></Link>
       </section>
 
     </main>
