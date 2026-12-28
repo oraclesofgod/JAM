@@ -137,7 +137,33 @@ Customer authentication and account data use the existing Supabase project and i
 The Control Room uses existing admin_users membership and existing RLS policies; no database schema changes, role grants or service-role credentials were introduced. Product removal is intentionally not exposed as a destructive delete. Product media uploads, campaign delivery, refunds and advanced analytics remain outside this first operational surface. Customer address and note detail views, plus full category administration, remain follow-up work.
 
 ## Milestone 7: Backend and security
-Audit and integrate the existing Supabase project; review RLS, functions, roles and least-privilege access before launch.
+
+### Implemented
+- [x] Audited the existing Supabase project and confirmed all 17 public application tables have RLS enabled
+- [x] Removed anonymous write grants; anonymous reads are limited to the four storefront tables
+- [x] Reduced authenticated write grants to the operations currently required by customer accounts, product administration and campaign drafts
+- [x] Moved the admin-membership predicate into the non-exposed `private` schema and updated dependent RLS policies
+- [x] Revoked direct API execution of customer-profile and inventory trigger functions
+- [x] Hardened default privileges so future public tables/functions do not inherit broad API access
+- [x] Verified the order-tracking RPC rejects a non-admin invocation before changing data
+- [x] Re-ran Supabase security checks and recorded the audit in `docs/M7-SECURITY-AUDIT.md`
+- [x] Committed the applied database migration in `supabase/migrations/20261228130309_harden_public_api_permissions.sql`
+
+### Remaining acceptance checks / dependencies
+- [ ] Enable Supabase Leaked Password Protection in Auth security settings
+- [ ] Complete positive and negative RLS tests with real customer and admin sessions
+- [ ] Review Auth Site URL, redirect URLs, confirmation and recovery email delivery
+- [ ] Review Storage bucket policies before enabling uploads
+- [ ] Deploy and audit server-side Edge Functions for Paystack checkout/verification and Resend delivery/webhooks
+- [ ] Verify server secrets are stored only in Supabase function secrets and never exposed to the browser
+- [ ] Decide whether to retain the admin-gated tracking RPC or move it behind a server-side function
+
+### Current security status
+The database permission hardening is applied and verified. The remaining Supabase security findings are:
+- Leaked Password Protection is disabled and must be enabled in Auth settings.
+- The authenticated order-tracking RPC is flagged because it is a SECURITY DEFINER function. It remains intentionally callable by signed-in clients because the current Control Room uses it; its function body checks JAM admin membership, and a non-admin call was tested and rejected.
+
+The project currently has zero deployed Edge Functions. Resend account/provider connection alone does not mean JAM email delivery is deployed. Checkout, Paystack verification/webhooks and Resend sending/webhooks remain unimplemented and must not be treated as production-ready.
 
 ## Milestone 8: Quality assurance and release
 Real-device iOS Safari and Android testing, tablet/desktop QA, accessibility, performance, hosting and release checks.
