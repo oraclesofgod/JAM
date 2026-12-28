@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { AppLink as Link } from "@/components/app-link";
 import { clearCart } from "@/lib/shop-state";
 
 type PaymentState = "checking" | "paid" | "pending" | "failed" | "error";
