@@ -53,13 +53,9 @@ Deno.serve(async (req: Request) => {
 
   const paystackSecret = Deno.env.get("PAYSTACK_SECRET_KEY");
   const siteUrl = Deno.env.get("JAM_SITE_URL");
-  const deliveryFeeRaw = Deno.env.get("JAM_DELIVERY_FEE_KOBO");
-  if (!paystackSecret || !siteUrl || deliveryFeeRaw === undefined) {
+  if (!paystackSecret || !siteUrl) {
     return response(req, { error: "Secure payment is not ready. JAM must finish its private payment and delivery configuration." }, 503);
   }
-  const deliveryFee = Number(deliveryFeeRaw);
-  if (!Number.isSafeInteger(deliveryFee) || deliveryFee < 0) return response(req, { error: "JAM delivery configuration is invalid." }, 503);
-
   try {
     let customerId: string | null = null;
     const authorization = req.headers.get("authorization");
@@ -78,6 +74,16 @@ Deno.serve(async (req: Request) => {
     const address = body.shipping_address || {};
     const items = body.items;
     if (!idempotencyKey || !Array.isArray(items)) return response(req, { error: "Checkout details are incomplete." }, 400);
+    const deliveryState = String(address.state || "").trim();
+    if (!deliveryState) return response(req, { error: "Enter your delivery state before continuing." }, 400);
+    const zoneResponse = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/delivery_zones?select=fee_kobo&state=ilike.${encodeURIComponent(deliveryState)}&is_enabled=eq.true&limit=1`, {
+      headers: adminHeaders(),
+    });
+    const zones = await zoneResponse.json().catch(() => null);
+    if (!zoneResponse.ok) return response(req, { error: "Delivery rates could not be checked. Please try again." }, 502);
+    if (!zones?.length) return response(req, { error: `JAM delivery is not configured for ${deliveryState} yet. Please contact the store before placing this order.` }, 422);
+    const deliveryFee = Number(zones[0].fee_kobo);
+    if (!Number.isSafeInteger(deliveryFee) || deliveryFee < 0) return response(req, { error: "The delivery rate for this state is invalid." }, 503);
 
     const created = await rpc("create_pending_order", {
       p_idempotency_key: idempotencyKey,
