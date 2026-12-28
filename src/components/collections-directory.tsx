@@ -1,7 +1,6 @@
-"use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { getCatalog, type JamCategory } from "@/lib/catalog";
 
 export function CollectionsDirectory() {

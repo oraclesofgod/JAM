@@ -1,0 +1,20 @@
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const publicSupabaseUrl = process.env.VITE_SUPABASE_URL || "";
+const publicSupabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
+
+export default defineConfig({
+  base: process.env.VITE_BASE_PATH || "/",
+  plugins: [react()],
+  envPrefix: "VITE_",
+  resolve: { alias: [{ find: "@", replacement: path.resolve(root, "src") }] },
+  define: {
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(publicSupabaseUrl),
+    "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(publicSupabaseKey)
+  },
+  build: { target: "es2018", outDir: "dist", sourcemap: false }
+});

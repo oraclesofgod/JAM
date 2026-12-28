@@ -1,6 +1,5 @@
-"use client";
 import { useState } from "react";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { formatPrice,type JamProduct } from "@/lib/catalog";
 import { ProductActions } from "@/components/shop-actions";
 

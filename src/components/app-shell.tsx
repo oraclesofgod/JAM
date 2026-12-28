@@ -1,9 +1,8 @@
-"use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import { useEffect, useState } from "react";
 import { CartBadge } from "@/components/cart-badge";
+import { readJamStorage, writeJamStorage } from "@/lib/storage";
 
 type Theme = "light" | "dark";
 
@@ -11,7 +10,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("jam-theme");
+    const saved = readJamStorage("jam-theme");
     const initial: Theme = saved === "dark" || saved === "light"
       ? saved
       : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -23,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const next: Theme = theme === "light" ? "dark" : "light";
     setTheme(next);
     document.documentElement.dataset.theme = next;
-    window.localStorage.setItem("jam-theme", next);
+    writeJamStorage("jam-theme", next);
   }
 
   return (
@@ -32,8 +31,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="announcement">A considered edit of things worth keeping.</div>
       <header className="site-header">
         <Link className="brand-mark" href="/" aria-label="JAM — home">
-          <Image className="logo-light" src="/brand/jam-mark-black.svg" alt="JAM" width={74} height={51} priority />
-          <Image className="logo-dark" src="/brand/jam-mark-white.svg" alt="" aria-hidden="true" width={74} height={51} priority />
+          <img className="logo-light" src="/brand/jam-mark-black.svg" alt="JAM" width={74} height={51} fetchPriority="high" />
+          <img className="logo-dark" src="/brand/jam-mark-white.svg" alt="" aria-hidden="true" width={74} height={51} fetchPriority="high" />
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <Link href="/shop">Shop</Link>
@@ -52,14 +51,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {children}
-      <footer className="site-footer">
-        <Link className="brand-mark footer-mark" href="/" aria-label="JAM — home">
-          <Image className="logo-light" src="/brand/jam-mark-black.svg" alt="JAM" width={54} height={38} />
-          <Image className="logo-dark" src="/brand/jam-mark-white.svg" alt="" aria-hidden="true" width={54} height={38} />
-        </Link>
-        <span>Jomi’s Aura & Mart</span>
-        <span>© {new Date().getFullYear()} JAM</span>
-      </footer>
       <nav className="mobile-dock" aria-label="Quick navigation">
         <Link href="/" aria-label="Home"><span aria-hidden="true">⌂</span><small>Home</small></Link>
         <Link href="/shop" aria-label="Shop"><span aria-hidden="true">◫</span><small>Shop</small></Link>

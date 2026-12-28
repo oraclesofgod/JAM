@@ -9,20 +9,26 @@ jobs:
   quality:
     runs-on: ubuntu-latest
     env:
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      VITE_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.22.0
       - name: Install dependencies
         run: npm install
+      - name: Dependency security audit
+        run: |
+          npm audit --json > /tmp/jam-npm-audit.json || true
+          node -e 'const a=require("/tmp/jam-npm-audit.json"); console.log("AUDIT_SUMMARY", JSON.stringify(a.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(a.vulnerabilities || {})) { console.log("AUDIT_PACKAGE", name, "severity="+v.severity, "direct="+v.isDirect, "fix="+JSON.stringify(v.fixAvailable)); for (const issue of (v.via || [])) if (typeof issue === "object") console.log("AUDIT_ADVISORY", name, issue.title, issue.range, issue.url); }'
+      - name: Enforce high-severity security baseline
+        run: npm audit --audit-level=high
       - name: Lint
         run: npm run lint
       - name: Typecheck
         run: npm run typecheck
-      - name: Build static site
+      - name: Build Vite application
         run: npm run build

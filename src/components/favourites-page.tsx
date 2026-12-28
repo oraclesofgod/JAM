@@ -1,5 +1,4 @@
-"use client";
-import Link from "next/link";
+import { AppLink as Link } from "@/components/app-link";
 import {useEffect,useState} from "react";
 import {getCatalog,formatPrice,type JamProduct} from "@/lib/catalog";
 import {getFavourites,toggleFavourite} from "@/lib/shop-state";
