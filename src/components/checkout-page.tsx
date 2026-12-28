@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { formatPrice } from "@/lib/catalog";
 import { getCart, type CartLine } from "@/lib/shop-state";
 import { refreshSession } from "@/lib/auth";
+import { createJamId } from "@/lib/ids";
 
 type DeliveryZone = { state: string; fee_kobo: number; eta_min_days: number; eta_max_days: number };
 
@@ -14,7 +15,7 @@ export function CheckoutPage() {
  const [consent,setConsent]=useState(false);
  const [deliveryZones,setDeliveryZones]=useState<DeliveryZone[]>([]);
  const [zonesLoading,setZonesLoading]=useState(true);
- const [idempotencyKey,setIdempotencyKey]=useState(()=>crypto.randomUUID());
+ const [idempotencyKey,setIdempotencyKey]=useState(()=>createJamId());
  const subtotal=useMemo(()=>lines.reduce((sum,line)=>sum+line.priceKobo*line.quantity,0),[lines]);
  const selectedZone=deliveryZones.find(zone=>zone.state.toLowerCase()===form.state.toLowerCase());
  const deliveryFee=selectedZone?.fee_kobo||0;
@@ -29,7 +30,7 @@ export function CheckoutPage() {
   const headers:Record<string,string>={"Content-Type":"application/json",apikey:key};
   if(session?.access_token)headers.Authorization=`Bearer ${session.access_token}`;
   const response=await fetch(base+"/functions/v1/create-checkout",{method:"POST",headers,body:JSON.stringify({idempotency_key:idempotencyKey,customer:{name:form.name,phone:form.phone,email:form.email},shipping_address:{address_line1:form.address,address_line2:form.landmark,city:form.city,state:form.state,country_code:"NG"},delivery_note:form.note,items:lines.map(line=>({product_id:line.productId,quantity:line.quantity})),payment_provider:"paystack"})});
-  const data=await response.json();if(!response.ok){if(response.status===400||response.status===502)setIdempotencyKey(crypto.randomUUID());throw new Error(data.error||"Checkout could not be started.");}
+  const data=await response.json();if(!response.ok){if(response.status===400||response.status===502)setIdempotencyKey(createJamId());throw new Error(data.error||"Checkout could not be started.");}
   if(data.authorization_url){window.location.assign(data.authorization_url);return;}throw new Error("Payment provider did not return a checkout link.");
  }catch(err){setError(err instanceof Error?err.message:"Checkout could not be started.");setBusy(false);}}
  if(!lines.length)return <main className="checkout-page"><p className="eyebrow">SECURE CHECKOUT</p><h1>Your bag is empty.</h1><Link href="/shop" className="jam-button jam-button--solid">Explore the collection</Link></main>;
