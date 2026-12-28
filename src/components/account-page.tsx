@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api, getSession, refreshSession, signIn, signOut, signUp, type JamSession } from "@/lib/auth";
+import { createJamId } from "@/lib/ids";
 
 type Profile = { id: string; display_name: string | null; email: string | null; phone: string | null; avatar_path: string | null };
 type Address = {
@@ -141,7 +142,7 @@ export function AccountPage() {
     setAvatarBusy(true); setError(""); setNotice("");
     const oldPath = profile?.avatar_path;
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-    const path = `${current.user.id}/${crypto.randomUUID()}-${safeName}`;
+    const path = `${current.user.id}/${createJamId()}-${safeName}`;
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
     try {
       const uploaded = await fetch(`${base}/storage/v1/object/jam-customer-media/${encodedPath}`, {
