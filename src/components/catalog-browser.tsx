@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { formatPrice, type JamCategory, type JamProduct } from "@/lib/catalog";
 
 type Props = { initialCategories?: JamCategory[]; initialProducts?: JamProduct[]; activeCategory?: string; heading?: string; description?: string; searchMode?: boolean };
