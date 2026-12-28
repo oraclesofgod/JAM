@@ -78,7 +78,8 @@ Deno.serve(async (req: Request) => {
     if (campaign.channel !== "email" || !["draft", "failed"].includes(campaign.status)) return json({ error: "Only draft or failed email campaigns can be sent." }, 409, origin);
     if (!campaign.subject?.trim() || !campaign.body_content?.trim()) return json({ error: "Campaign subject and message are required." }, 400, origin);
 
-    await rest(`marketing_campaigns?id=eq.${campaignId}`, { method: "PATCH", body: JSON.stringify({ status: "sending" }) });
+    const claimed = await rest(`marketing_campaigns?id=eq.${campaignId}&status=in.(draft,failed)`, { method: "PATCH", body: JSON.stringify({ status: "sending" }) });
+    if (!claimed?.length) return json({ error: "This campaign is already being sent or has already been sent." }, 409, origin);
     const consentRows = await rest("marketing_consents?select=customer_id&channel=eq.email&is_subscribed=eq.true&limit=10000");
     const ids = [...new Set((consentRows || []).map((row: { customer_id: string }) => row.customer_id).filter(Boolean))];
     if (!ids.length) {
