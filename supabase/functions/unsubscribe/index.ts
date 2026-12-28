@@ -25,6 +25,10 @@ async function verifyToken(token: string, secret: string) {
 }
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("origin") || "";
+  const allowed = (Deno.env.get("JAM_ALLOWED_ORIGINS") || Deno.env.get("JAM_SITE_URL") || "https://jam-preview.vercel.app").split(",").map((x) => x.trim());
+  const cors = allowed.includes(origin) ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", Vary: "Origin" } : {};
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   const url = new URL(req.url);
   const token = url.searchParams.get("token") || (req.method === "POST" ? new URLSearchParams(await req.text()).get("token") : null) || "";
   if (req.method !== "POST" && req.method !== "GET") return new Response("Method not allowed", { status: 405 });
@@ -42,5 +46,5 @@ Deno.serve(async (req: Request) => {
     body: JSON.stringify({ is_subscribed: false, withdrawn_at: new Date().toISOString() }),
   });
   if (!result.ok) return new Response("Unsubscribe could not be completed. Please contact JAM.", { status: 502 });
-  return new Response(null, { status: 200 });
+  return new Response(null, { status: 200, headers: cors });
 });
