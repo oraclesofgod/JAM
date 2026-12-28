@@ -13,6 +13,7 @@ function emit(name: string) { window.dispatchEvent(new Event(name)); }
 
 export function getCart(): CartLine[] { return read<CartLine[]>(CART_KEY, []); }
 export function saveCart(lines: CartLine[]) { window.localStorage.setItem(CART_KEY, JSON.stringify(lines)); emit("jam-cart-updated"); }
+export function clearCart() { saveCart([]); }
 export function addToCart(product: JamProduct, quantity = 1) {
   const lines = getCart(); const found = lines.find((line) => line.productId === product.id);
   if (found) found.quantity = Math.min(found.quantity + quantity, product.stock_quantity);
