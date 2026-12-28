@@ -28,7 +28,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const orderId = String(body.order_id || "");
     if (!/^[0-9a-f-]{36}$/i.test(orderId)) return Response.json({ error: "Invalid order." }, { status: 400 });
-    const rows = await rest(`orders?select=id,order_number,customer_name,customer_email,customer_phone,shipping_address,subtotal_kobo,delivery_fee_kobo,total_kobo,currency_code,payment_status&id=eq.${orderId}`);
+    const rows = await rest(`orders?select=id,customer_id,order_number,customer_name,customer_email,customer_phone,shipping_address,subtotal_kobo,delivery_fee_kobo,total_kobo,currency_code,payment_status&id=eq.${orderId}`);
     const order = rows?.[0];
     if (!order || order.payment_status !== "paid") return Response.json({ error: "Only paid orders receive a confirmation email." }, { status: 409 });
     if (!order.customer_email) return Response.json({ sent: false, reason: "customer_email_missing" }, { status: 202 });
