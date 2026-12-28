@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CartBadge } from "@/components/cart-badge";
 
 type Theme = "light" | "dark";
 
@@ -45,7 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}>
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
           </button>
-          <a className="bag-link" href="#bag" aria-label="Shopping bag, 0 items"><svg className="bag-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span className="bag-count">0</span></a>
+          <CartBadge />
         </div>
       </header>
       {children}
