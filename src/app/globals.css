@@ -314,3 +314,13 @@ a:focus-visible,button:focus-visible{outline:2px solid #7da9b8;outline-offset:4p
 .account-marketing-consent{display:flex;align-items:flex-start;gap:10px;font-size:10px;line-height:1.6;color:var(--muted)}.account-marketing-consent input{flex:0 0 auto;margin-top:2px}
 
 .cr-stock-actions input{width:74px;min-width:64px;height:34px;padding:6px 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:12px var(--sans)}
+
+.cr-delivery-list{display:grid;gap:10px;margin-top:18px}
+.cr-delivery-row{display:grid;grid-template-columns:minmax(130px,1.3fr) repeat(3,minmax(85px,.7fr)) minmax(82px,.65fr) auto;align-items:end;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cr-delivery-state{display:grid;gap:4px;align-self:center}
+.cr-delivery-state small{font-size:10px;color:var(--muted)}
+.cr-delivery-row label{display:grid;gap:5px;font-size:10px;color:var(--muted)}
+.cr-delivery-row input[type=number]{width:100%;min-width:0;height:38px;padding:7px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.cr-delivery-row .cr-zone-toggle{display:flex;align-items:center;gap:7px;color:var(--ink)}
+.cr-delivery-row button{height:38px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+@media(max-width:760px){.cr-delivery-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cr-delivery-state{grid-column:1/-1}.cr-delivery-row button{grid-column:1/-1;width:100%}}
