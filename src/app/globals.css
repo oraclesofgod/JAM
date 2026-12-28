@@ -312,3 +312,5 @@ a:focus-visible,button:focus-visible{outline:2px solid #7da9b8;outline-offset:4p
 @media(max-width:620px){.cr-customer-grid{grid-template-columns:1fr}}
 
 .account-marketing-consent{display:flex;align-items:flex-start;gap:10px;font-size:10px;line-height:1.6;color:var(--muted)}.account-marketing-consent input{flex:0 0 auto;margin-top:2px}
+
+.cr-stock-actions input{width:74px;min-width:64px;height:34px;padding:6px 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:12px var(--sans)}
