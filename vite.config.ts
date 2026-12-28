@@ -4,8 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const publicSupabaseUrl = process.env.VITE_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-const publicSupabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "";
+const publicSupabaseUrl = process.env.VITE_SUPABASE_URL || "";
+const publicSupabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
 
 export default defineConfig({
   plugins: [react()],
