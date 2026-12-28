@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "JAM — Jomi’s Aura & Mart",
   description: "Discover considered fragrances, accessories and everyday luxuries at JAM.",
   applicationName: "JAM",
+  icons: { icon: "/favicon.svg", apple: "/favicon.svg" },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
