@@ -9,7 +9,7 @@ const publicSupabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.e
 
 export default defineConfig({
   plugins: [react()],
-  envPrefix: ["VITE_", "NEXT_PUBLIC_"],
+  envPrefix: "VITE_",
   resolve: {
     alias: [
       { find: "@", replacement: path.resolve(root, "src") },
@@ -18,8 +18,8 @@ export default defineConfig({
     ]
   },
   define: {
-    "process.env.NEXT_PUBLIC_SUPABASE_URL": JSON.stringify(publicSupabaseUrl),
-    "process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(publicSupabaseKey)
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(publicSupabaseUrl),
+    "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(publicSupabaseKey)
   },
   build: { target: "es2018", outDir: "dist", sourcemap: false }
 });
