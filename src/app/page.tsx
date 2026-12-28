@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 const collections = [
   { number: "01", name: "Fragrance", detail: "Scents that stay with you", tone: "fragrance" },
   { number: "02", name: "Watches & jewellery", detail: "The finishing details", tone: "jewellery" },
@@ -8,21 +6,7 @@ const collections = [
 
 export default function HomePage() {
   return (
-    <main>
-      <div className="announcement">A considered edit of things worth keeping.</div>
-      <header className="site-header">
-        <Link className="wordmark" href="/" aria-label="JAM home">JAM<span>®</span></Link>
-        <nav className="desktop-nav" aria-label="Main navigation">
-          <a href="#collections">Discover</a>
-          <a href="#story">Our point of view</a>
-          <a href="#newsletter">Journal & updates</a>
-        </nav>
-        <div className="header-actions">
-          <a href="#search" aria-label="Search">Search</a>
-          <a href="#account" aria-label="Your account">Account</a>
-          <a className="bag-link" href="#bag" aria-label="Shopping bag">Bag <span>0</span></a>
-        </div>
-      </header>
+    <main id="main-content">
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
@@ -69,7 +53,6 @@ export default function HomePage() {
         <a className="primary-link" href="mailto:hello@jomi.example?subject=Keep%20me%20updated">Stay in the loop <span aria-hidden="true">↗</span></a>
       </section>
 
-      <footer className="site-footer"><Link className="wordmark" href="/">JAM<span>®</span></Link><span>Jomi’s Aura & Mart</span><span>© {new Date().getFullYear()} JAM</span></footer>
     </main>
   );
 }
