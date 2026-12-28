@@ -48,7 +48,6 @@ Required private function secrets:
 | `PAYSTACK_SECRET_KEY` | Initialize and verify Paystack transactions; verify webhook signatures |
 | `JAM_SITE_URL` | Canonical storefront origin and Paystack callback base URL |
 | `JAM_ALLOWED_ORIGINS` | Comma-separated allowed browser origins |
-| `JAM_DELIVERY_FEE_KOBO` | Server-side flat delivery charge in kobo (for example, ₦1,500 = `150000`; set `0` only if delivery is free) |
 | `RESEND_API_KEY` | Send opted-in marketing campaigns |
 | `RESEND_FROM_EMAIL` | Verified sender, for example `JAM <updates@your-verified-domain>` |
 | `JAM_UNSUBSCRIBE_SECRET` | Private HMAC secret used to sign unsubscribe tokens |
@@ -59,7 +58,7 @@ Configure the Paystack webhook URL as:
 
 `https://fbidnisbrbvgdzsdtkdl.supabase.co/functions/v1/paystack-webhook`
 
-The `jam-expire-stale-checkouts` Postgres Cron job runs every five minutes and releases stock held by unpaid checkouts after their 30-minute reservation window.
+Delivery fees and estimated delivery windows are configured per Nigerian state in **Control Room → Delivery**. All seeded states start disabled; enable a state only after setting its real fee and delivery window. Checkout reads the enabled rate on the server. The `jam-expire-stale-checkouts` Postgres Cron job runs every five minutes and releases stock held by unpaid checkouts after their 30-minute reservation window.
 
 Marketing sends only to customer records with explicit active email consent. Every campaign email includes a signed unsubscribe link and one-click unsubscribe headers. Campaign sends are initiated manually from Control Room.
 
